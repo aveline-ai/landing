@@ -1048,6 +1048,22 @@
         margin-top: clamp(2.4rem, 5vh, 3.4rem);
       }
 
+      /* the self-hosted line and the quiet sign-in for existing users */
+      .band.agent .self-host a {
+        color: #4f8ef7;
+      }
+      .sign-in {
+        margin-top: 1.2rem;
+        font-size: 0.9rem;
+        color: rgba(232, 232, 232, 0.45);
+      }
+      .sign-in a {
+        color: rgba(232, 232, 232, 0.7);
+      }
+      .sign-in a:hover {
+        color: #4f8ef7;
+      }
+
       /* centered band variant — single-statement sections */
       .band.center .band-inner {
         text-align: center;
@@ -1245,15 +1261,6 @@
         </div>
       </section>
 
-      <!-- CTA: terminal & ticket pair. On desktop it's position:fixed and
-           centered on the seam (lifted out of the grid, so the panes still
-           form two columns). On mobile it drops into normal flow here,
-           between the stacked panes — no overlap with pane content.
-             .try    → app  ·  .deploy → GitHub repo -->
-      <nav class="cta" aria-label="Get started">
-        <a class="cta-btn try" href="https://app.aveline.ai">Get started</a>
-      </nav>
-
       <!-- RIGHT: agent / api -->
       <section class="pane agent">
         <canvas class="canvas-matrix"></canvas>
@@ -1383,18 +1390,22 @@
             Yours, down to the <span class="hl">source</span>
           </h2>
           <p class="lede" data-reveal style="--d: 2">
-            Read the code, run it on your own box, or let us host it. Your
-            team's knowledge is too important to rent.
+            Read the code and run it on your own box. Your team's knowledge
+            is too important to rent.
           </p>
-          <div class="cta-inline" data-reveal style="--d: 3">
-            <a class="cta-btn try" href="https://app.aveline.ai">Get started</a>
-          </div>
+          <p class="lede self-host" data-reveal style="--d: 3">
+            Aveline is self-hosted:
+            <a href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">get it on GitHub</a>.
+          </p>
+          <p class="sign-in" data-reveal style="--d: 4">
+            Already have an account? <a href="https://app.aveline.ai">Sign in</a>
+          </p>
         </div>
       </section>
 
       <footer class="foot">
         <div class="foot-links">
-          <a href="https://app.aveline.ai">app</a>
+          <a href="https://app.aveline.ai">sign in</a>
           <a href="https://github.com/aveline-ai" target="_blank" rel="noopener"
             >github</a
           >
