@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aveline · mock: Three lines</title>
+    <meta
+      name="description"
+      content="An open-source, agent-friendly wiki: a clean read for humans, an API for agents."
+    />
+
+    <!-- Open Graph (Slack, Facebook, LinkedIn, iMessage) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aveline.ai/" />
+    <meta property="og:site_name" content="Aveline" />
+    <meta property="og:title" content="The agent-friendly wiki" />
+    <meta
+      property="og:description"
+      content="An open-source, agent-friendly wiki: a clean read for humans, an API for agents."
+    />
+    <meta property="og:image" content="https://aveline.ai/og.png" />
+    <meta property="og:image:secure_url" content="https://aveline.ai/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aveline · the agent-friendly wiki" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The agent-friendly wiki" />
+    <meta
+      name="twitter:description"
+      content="An open-source, agent-friendly wiki: a clean read for humans, an API for agents."
+    />
+    <meta name="twitter:image" content="https://aveline.ai/og.png" />
+
+    <meta name="theme-color" content="#08080a" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background: #08080a;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .split {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+      }
+
+      /* the two worlds merge: fade both panes into the body surface at the
+         hero's base, so the story flows out of one continuous color */
+      .split::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 34vh;
+        z-index: 4;
+        pointer-events: none;
+        /* hold the panes crisp up top, then ease down through a WARM dark
+           midtone (so the beige pane dims into night instead of muddy grey),
+           landing on solid body-black well before the story starts */
+        background: linear-gradient(
+          to bottom,
+          rgba(8, 8, 10, 0) 0%,
+          rgba(8, 8, 10, 0) 24%,
+          rgba(24, 18, 13, 0.45) 50%,
+          rgba(11, 10, 11, 0.9) 78%,
+          #08080a 92%,
+          #08080a 100%
+        );
+      }
+
+      .pane {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      /* ────────────────────────────────────────────────────────────
+         LEFT PANE — human side
+         warm parchment background, organic flowing animation
+      ──────────────────────────────────────────────────────────── */
+
+      .pane.human {
+        background: #efe8d6;
+        color: #1a1410;
+      }
+
+      .pane.human::before {
+        /* paper grain */
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0.06;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        mix-blend-mode: multiply;
+      }
+
+      .canvas-organic {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+
+      .pane.human .content {
+        position: relative;
+        z-index: 2;
+        max-width: 26rem;
+        text-align: left;
+        animation: rise-left 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes rise-left {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .pane.human .pane-label {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(26, 20, 16, 0.72);
+        margin-bottom: 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .pane.human .pane-label::before {
+        content: "";
+        width: 24px;
+        height: 1.5px;
+        background: rgba(26, 20, 16, 0.55);
+      }
+
+      .pane.human h1 {
+        font-family: "Fraunces", "Inter", serif;
+        font-weight: 500;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        font-variation-settings: "opsz" 80;
+      }
+
+      .pane.human h1 .you {
+        font-style: italic;
+        position: relative;
+        z-index: 0;
+        padding: 0 0.06em;
+      }
+
+      .pane.human h1 .you::before {
+        content: "";
+        position: absolute;
+        inset: 0.22em -0.05em 0.08em -0.05em;
+        background: rgba(212, 152, 80, 0.55);
+        transform: rotate(-1.5deg);
+        transform-origin: center;
+        z-index: -1;
+        border-radius: 1px;
+      }
+
+      /* ────────────────────────────────────────────────────────────
+         RIGHT PANE — agent side
+         deep dark, monospaced, matrix-style cascade
+      ──────────────────────────────────────────────────────────── */
+
+      .pane.agent {
+        background: #08080a;
+        color: #e8e8e8;
+      }
+
+      .canvas-matrix {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+
+      .pane.agent::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(8, 8, 10, 0.55) 0%,
+          rgba(8, 8, 10, 0.8) 55%,
+          rgba(8, 8, 10, 0.95) 100%
+        );
+      }
+
+      .pane.agent .content {
+        position: relative;
+        z-index: 2;
+        max-width: 30rem;
+        text-align: left;
+        animation: rise-right 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes rise-right {
+        from {
+          opacity: 0;
+          transform: translateX(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .pane.agent .pane-label {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(232, 232, 232, 0.78);
+        margin-bottom: 1.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .pane.agent .pane-label::before {
+        content: "";
+        width: 24px;
+        height: 1.5px;
+        background: rgba(232, 232, 232, 0.6);
+      }
+
+      .pane.agent h1 {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 500;
+        font-size: clamp(1.45rem, 2.7vw, 2.2rem);
+        letter-spacing: -0.015em;
+        line-height: 1.22;
+        color: #f5f5f5;
+      }
+
+      .pane.agent h1 .you {
+        color: #3B82F6;
+        text-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
+      }
+
+      /* ────────────────────────────────────────────────────────────
+         In-pane branding — anchored into each pane's aesthetic
+      ──────────────────────────────────────────────────────────── */
+
+      .pane-brand {
+        position: absolute;
+        top: 1.75rem;
+        z-index: 3;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .pane.human .pane-brand {
+        left: 2rem;
+        color: rgba(26, 20, 16, 0.78);
+      }
+
+      .pane.human .pane-brand .mark {
+        width: 26px;
+        height: 26px;
+        display: block;
+        flex: none;
+      }
+
+      .pane.agent .pane-brand {
+        right: 2rem;
+        color: rgba(232, 232, 232, 0.8);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .pane.agent .pane-brand:hover {
+        color: #f5f5f5;
+      }
+
+      .pane.agent .pane-brand svg {
+        width: 14px;
+        height: 14px;
+        opacity: 0.85;
+      }
+
+      .pane.agent .pane-brand::after {
+        content: "↗";
+        font-size: 0.85em;
+        opacity: 0.7;
+      }
+
+      /* ────────────────────────────────────────────────────────────
+         CTA — "TERMINAL & TICKET"
+         Two free-standing buttons centered on the seam with breathing
+         room between them. Each themed to its own world:
+           .try    → warm tactile cream pill (the human/product "ticket")
+           .deploy → dark monospace terminal command chip (the agent dev world)
+      ──────────────────────────────────────────────────────────── */
+
+      .cta {
+        position: absolute;
+        left: 50%;
+        top: 50%; /* line up with the two headlines' vertical center */
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        /* a single button, centered on the seam */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        animation: cta-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+      }
+
+      @keyframes cta-in {
+        from {
+          opacity: 0;
+          transform: translate(-50%, calc(-50% + 16px));
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+        }
+      }
+
+      .cta-btn {
+        position: relative;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: transform 0.22s ease, box-shadow 0.22s ease,
+          background-color 0.22s ease, color 0.22s ease,
+          border-color 0.22s ease;
+      }
+
+      .cta-btn:focus-visible {
+        outline: 2px solid #3B82F6;
+        outline-offset: 4px;
+      }
+
+      /* ── "Try it" — warm tactile cream pill (the ticket) ──────────── */
+      .cta-btn.try {
+        justify-self: end; /* hug the seam from the left */
+        font-family: "Fraunces", "Inter", serif;
+        font-weight: 500;
+        font-size: 1.42rem;
+        letter-spacing: -0.01em;
+        font-variation-settings: "opsz" 40;
+        gap: 0.7rem;
+        padding: 1.35rem 3.1rem;
+        border-radius: 999px;
+        background: #faf6ec;
+        color: #1a1410;
+        border: 1px solid rgba(26, 20, 16, 0.12);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.9) inset,
+          0 14px 30px -14px rgba(26, 20, 16, 0.55),
+          0 4px 10px rgba(26, 20, 16, 0.14);
+      }
+
+      .cta-btn.try::before {
+        /* gold dot accent — a little handmade ticket punch */
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: rgba(212, 152, 80, 1);
+        box-shadow: 0 0 0 3px rgba(212, 152, 80, 0.25);
+        transition: transform 0.22s ease;
+      }
+
+      .cta-btn.try:hover {
+        transform: translateY(-3px);
+        background: #fffdf6;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.95) inset,
+          0 22px 40px -16px rgba(26, 20, 16, 0.6),
+          0 6px 14px rgba(26, 20, 16, 0.2);
+      }
+
+      .cta-btn.try:hover::before {
+        transform: scale(1.25);
+      }
+
+      .cta-btn.try:active {
+        transform: translateY(-1px);
+      }
+
+      /* ── "Deploy it" — dark terminal command chip ────────────────── */
+      .cta-btn.deploy {
+        justify-self: start; /* hug the seam from the right */
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 500;
+        font-size: 1.18rem;
+        letter-spacing: 0.01em;
+        gap: 0.55rem;
+        padding: 1.28rem 2.3rem;
+        border-radius: 11px;
+        background: #0c0c10;
+        color: #3B82F6;
+        border: 1px solid rgba(59, 130, 246, 0.28);
+        box-shadow:
+          0 14px 34px -14px rgba(0, 0, 0, 0.7),
+          0 4px 12px rgba(0, 0, 0, 0.3),
+          0 0 0 0 rgba(59, 130, 246, 0);
+      }
+
+      .cta-btn.deploy::before {
+        /* terminal prompt prefix */
+        content: "›";
+        color: rgba(59, 130, 246, 0.65);
+        font-weight: 600;
+        margin-right: 0.1rem;
+      }
+
+      .cta-btn.deploy .arrow {
+        color: #3B82F6;
+        margin-left: 0.15rem;
+        transition: transform 0.22s ease;
+      }
+
+      .cta-btn.deploy:hover {
+        transform: translateY(-3px);
+        background: #101018;
+        border-color: rgba(59, 130, 246, 0.55);
+        color: #4F8EF7;
+        box-shadow:
+          0 22px 44px -16px rgba(0, 0, 0, 0.75),
+          0 6px 16px rgba(0, 0, 0, 0.4),
+          0 0 22px -4px rgba(59, 130, 246, 0.4);
+      }
+
+      .cta-btn.deploy:hover .arrow {
+        transform: translate(2px, -2px);
+      }
+
+      .cta-btn.deploy:active {
+        transform: translateY(-1px);
+      }
+
+      /* Medium screens (laptops): drop the button to the lower-center so it
+         sits clear of the headlines. */
+      @media (min-width: 721px) and (max-width: 1900px) {
+        .cta {
+          top: auto;
+          bottom: 7vh;
+          transform: translateX(-50%);
+          animation: none;
+        }
+      }
+
+      /* ────────────────────────────────────────────────────────────
+         Mobile — stack vertically
+      ──────────────────────────────────────────────────────────── */
+
+      @media (max-width: 720px) {
+        html,
+        body {
+          height: auto;
+          overflow-x: hidden;
+        }
+
+        .split {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+          min-height: 100dvh;
+        }
+
+        /* the desktop merge-fade is only for the side-by-side hero; on mobile
+           the dark agent strip already meets the dark story below it */
+        .split::after {
+          display: none;
+        }
+
+        .pane {
+          flex: 1;
+          min-height: 0;
+          padding: 4rem 1.5rem;
+          /* stack as a column so content left-aligns to the padding edge
+             (instead of shrink-wrapping and centering) — shares a left
+             edge with the CTA buttons below */
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        /* content fills the column and left-aligns, capped to a tidy
+           measure that matches the CTA column width */
+        .pane.human .content,
+        .pane.agent .content {
+          width: 100%;
+          max-width: 30rem;
+          margin: 0;
+        }
+
+        .pane-brand {
+          top: 1.25rem;
+          font-size: 0.72rem;
+        }
+
+        .pane.human .pane-brand {
+          left: 1.5rem;
+        }
+
+        /* Pin GitHub icon to the viewport top-right. Just the logo, no
+           background — softer and less weird than a floating pill. Color
+           matches the warm-dark of the human pane (where the icon mostly
+           sits on a single-screen mobile layout). */
+        .pane.agent .pane-brand {
+          position: absolute;
+          top: 1.1rem;
+          right: 1.1rem;
+          z-index: 20;
+          padding: 0.35rem;
+          background: transparent;
+          border: none;
+          color: rgba(26, 20, 16, 0.7);
+        }
+
+        .pane.agent .pane-brand:hover,
+        .pane.agent .pane-brand:active {
+          color: rgba(26, 20, 16, 0.95);
+        }
+
+        .pane.agent .pane-brand svg {
+          width: 22px;
+          height: 22px;
+          opacity: 1;
+        }
+
+        .pane.agent .pane-brand .pane-brand-text,
+        .pane.agent .pane-brand::after {
+          display: none;
+          content: none;
+        }
+
+        /* On mobile the CTA leaves fixed positioning and flows in the
+           normal document order — between the two stacked panes — as a
+           warm band that continues the human side. So it never overlaps
+           pane content, and the two headlines hug it from above/below. */
+        .pane.human {
+          justify-content: flex-end;
+          padding-bottom: 1.5rem;
+        }
+        /* The agent side is a compact strip (~30%) that keeps its own
+           headline ("a wiki it can easily maintain"). It differs from the
+           human side now, so the full thesis still reads on mobile. The human
+           pane takes the rest of the screen. */
+        .pane.agent {
+          flex: 0 0 auto;
+          min-height: 30dvh;
+          justify-content: flex-start;
+          padding-top: 1.5rem;
+        }
+
+        .cta {
+          position: static;
+          transform: none;
+          animation: none;
+          width: 100%;
+          /* same 30rem max column as the content, left-aligned, so the
+             buttons share a left edge with the headline above */
+          grid-template-columns: minmax(0, 30rem);
+          justify-content: start;
+          align-items: stretch;
+          column-gap: 0;
+          row-gap: 0.85rem;
+          padding: 2rem 1.5rem 2.4rem;
+          background: #efe8d6;
+        }
+
+        .cta-btn {
+          width: 100%;
+          justify-self: stretch;
+        }
+
+        .cta-btn.try {
+          padding: 1.05rem 1.5rem;
+        }
+
+        .cta-btn.deploy {
+          padding: 1.05rem 1.5rem;
+        }
+      }
+
+      /* ════════════════════════════════════════════════════════════
+         SCROLL STORY — the page below the hero.
+         The two worlds keep going downward: warm parchment "human"
+         bands alternate with deep "agent" bands, stitched together by
+         the blue seam. Same fonts, same accent, same split soul.
+      ════════════════════════════════════════════════════════════ */
+
+      .story {
+        position: relative;
+      }
+
+      .band {
+        position: relative;
+        padding: clamp(5rem, 12vh, 9rem) 2rem;
+        overflow: hidden;
+      }
+
+      .band-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+
+      /* warm parchment band — the human world */
+      .band.human {
+        background: #efe8d6;
+        color: #1a1410;
+      }
+      .band.human::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.06;
+        mix-blend-mode: multiply;
+        background-repeat: repeat;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");
+      }
+
+      /* deep void band — the agent world, faint blueprint grid */
+      .band.agent {
+        background: #08080a;
+        color: #e8e8e8;
+      }
+      .band.agent::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: linear-gradient(
+            rgba(59, 130, 246, 0.11) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(59, 130, 246, 0.11) 1px, transparent 1px);
+        background-size: 46px 46px;
+        -webkit-mask-image: radial-gradient(
+          ellipse 72% 62% at 50% 45%,
+          #000 0%,
+          transparent 80%
+        );
+        mask-image: radial-gradient(
+          ellipse 72% 62% at 50% 45%,
+          #000 0%,
+          transparent 80%
+        );
+      }
+
+      /* the seam — a short blue stitch dropping in from each band's top,
+         echoing the center divide of the hero and the brand mark */
+      .seam {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1.5px;
+        height: clamp(2.2rem, 6vh, 3.6rem);
+        background: linear-gradient(to bottom, rgba(59, 130, 246, 0), #3b82f6);
+        z-index: 3;
+      }
+      .seam::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #3b82f6;
+        box-shadow: 0 0 16px rgba(59, 130, 246, 0.75);
+      }
+
+
+      .band h2 {
+        font-family: "Fraunces", "Inter", serif;
+        font-weight: 500;
+        font-size: clamp(2rem, 4.6vw, 3.25rem);
+        line-height: 1.07;
+        letter-spacing: -0.025em;
+        font-variation-settings: "opsz" 80;
+        max-width: 18ch;
+      }
+      .band.agent h2 {
+        color: #f5f5f5;
+      }
+
+      /* highlighted word — gold marker on parchment, blue glow on void */
+      .band.human h2 .hl {
+        font-style: italic;
+        position: relative;
+        z-index: 0;
+        padding: 0 0.06em;
+      }
+      .band.human h2 .hl::before {
+        content: "";
+        position: absolute;
+        inset: 0.24em -0.05em 0.08em -0.05em;
+        background: rgba(212, 152, 80, 0.55);
+        transform: rotate(-1.5deg);
+        transform-origin: center;
+        z-index: -1;
+        border-radius: 1px;
+      }
+      .band.agent h2 .hl {
+        color: #3b82f6;
+        text-shadow: 0 0 22px rgba(59, 130, 246, 0.4);
+      }
+
+      .lede {
+        margin-top: 1.6rem;
+        max-width: 48ch;
+        font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+        line-height: 1.62;
+      }
+      .band.human .lede {
+        color: rgba(26, 20, 16, 0.74);
+      }
+      .band.agent .lede {
+        color: rgba(232, 232, 232, 0.68);
+      }
+      .lede strong {
+        font-weight: 600;
+      }
+      .band.human .lede strong {
+        color: #1a1410;
+      }
+      .band.agent .lede strong {
+        color: #f5f5f5;
+      }
+
+      /* copy beside a visual */
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(2rem, 5vw, 4.5rem);
+        align-items: center;
+      }
+      .row2 .copy {
+        min-width: 0;
+      }
+
+      /* a rotting wiki page — the problem, made concrete */
+      .doc-card {
+        position: relative;
+        background: #faf6ec;
+        border: 1px solid rgba(26, 20, 16, 0.12);
+        border-radius: 12px;
+        padding: 1.5rem 1.6rem 1.4rem;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
+          0 24px 44px -22px rgba(26, 20, 16, 0.5),
+          0 6px 14px rgba(26, 20, 16, 0.1);
+        transform: rotate(-1.1deg);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      .doc-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.9rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px dashed rgba(26, 20, 16, 0.18);
+      }
+      .doc-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #1a1410;
+      }
+      .doc-stamp {
+        font-size: 0.7rem;
+        letter-spacing: 0.03em;
+        color: #b4452f;
+        white-space: nowrap;
+      }
+      .doc-line {
+        font-size: 0.86rem;
+        line-height: 1.55;
+        color: rgba(26, 20, 16, 0.8);
+        margin-bottom: 0.5rem;
+      }
+      .doc-line.faded {
+        color: rgba(26, 20, 16, 0.34);
+      }
+      .doc-line s {
+        color: rgba(26, 20, 16, 0.4);
+      }
+      .doc-foot {
+        margin-top: 1.1rem;
+        padding-top: 0.85rem;
+        border-top: 1px dashed rgba(26, 20, 16, 0.18);
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-size: 0.86rem;
+        color: #b4452f;
+      }
+
+      /* three-up grids — steps in the loop, tenets of trust */
+      .trio {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(1.2rem, 2.4vw, 2rem);
+        margin-top: clamp(2.6rem, 5vh, 4rem);
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1.2rem, 2.4vw, 2rem);
+        margin-top: clamp(2.6rem, 5vh, 4rem);
+      }
+
+      /* value props strung along a single blue spine on the left, content to
+         its right (continues the seam motif as a vertical timeline) */
+      .spine {
+        position: relative;
+        max-width: 460px;
+        margin: clamp(2.6rem, 5vh, 4rem) auto 0;
+        padding: 0.3rem 0;
+        text-align: left;
+      }
+      .spine::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 5px;
+        width: 2px;
+        background: linear-gradient(
+          to bottom,
+          rgba(59, 130, 246, 0) 0%,
+          rgba(59, 130, 246, 0.45) 7%,
+          rgba(59, 130, 246, 0.45) 93%,
+          rgba(59, 130, 246, 0) 100%
+        );
+      }
+      .spine-item {
+        position: relative;
+        padding: 0 0 clamp(1.8rem, 3.6vh, 2.6rem) 2.6rem;
+      }
+      .spine-item:last-child {
+        padding-bottom: 0;
+      }
+      .spine-node {
+        position: absolute;
+        left: 0;
+        top: 0.4rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #3b82f6;
+        box-shadow: 0 0 0 5px #08080a, 0 0 16px rgba(59, 130, 246, 0.7);
+      }
+      .spine-item h3 {
+        font-family: "Fraunces", serif;
+        font-weight: 600;
+        font-size: 1.34rem;
+        letter-spacing: -0.015em;
+        color: #f5f5f5;
+        margin-bottom: 0.4rem;
+      }
+      .spine-item p {
+        font-size: 0.96rem;
+        line-height: 1.55;
+        color: rgba(232, 232, 232, 0.66);
+        margin: 0;
+      }
+      .cell {
+        position: relative;
+        padding: 1.7rem 1.6rem;
+        border-radius: 14px;
+      }
+      .band.human .cell {
+        background: rgba(255, 253, 246, 0.55);
+        border: 1px solid rgba(26, 20, 16, 0.1);
+      }
+      .band.agent .cell {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .cell-num {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #3b82f6;
+        margin-bottom: 0.95rem;
+      }
+      .cell h3 {
+        font-family: "Fraunces", serif;
+        font-weight: 600;
+        font-size: 1.28rem;
+        letter-spacing: -0.015em;
+        margin-bottom: 0.55rem;
+      }
+      .band.agent .cell h3 {
+        color: #f5f5f5;
+      }
+      .cell p {
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      .band.human .cell p {
+        color: rgba(26, 20, 16, 0.72);
+      }
+      .band.agent .cell p {
+        color: rgba(232, 232, 232, 0.66);
+      }
+      .cell code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.82em;
+        background: rgba(59, 130, 246, 0.12);
+        color: #3b82f6;
+        padding: 0.12em 0.4em;
+        border-radius: 5px;
+      }
+
+      /* a real terminal line — small proof object */
+      .term {
+        margin-top: clamp(2.4rem, 5vh, 3.4rem);
+        max-width: 560px;
+        background: #0c0c10;
+        border: 1px solid rgba(59, 130, 246, 0.22);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 24px 50px -26px rgba(0, 0, 0, 0.65);
+        font-family: "JetBrains Mono", monospace;
+        text-align: left;
+      }
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .term-bar i {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .term-bar span {
+        margin-left: 0.5rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        color: rgba(232, 232, 232, 0.4);
+      }
+      .term-body {
+        padding: 1.1rem 1.2rem 1.3rem;
+        font-size: 0.86rem;
+        line-height: 1.7;
+      }
+      .term-body .pfx {
+        color: #3b82f6;
+      }
+      .term-body .cmd {
+        color: #f5f5f5;
+      }
+      .term-body .arg {
+        color: rgba(232, 232, 232, 0.6);
+      }
+      .term-body .out {
+        display: block;
+        margin-top: 0.5rem;
+        color: rgba(232, 232, 232, 0.5);
+      }
+      .term-body .out b {
+        color: #4f8ef7;
+        font-weight: 500;
+      }
+
+      /* the CTA pair, reused at the foot of the story */
+      .cta-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        margin-top: clamp(2.4rem, 5vh, 3.4rem);
+      }
+
+      /* the self-hosted line */
+      .band.agent .self-host a {
+        color: #4f8ef7;
+      }
+
+      /* centered band variant — single-statement sections */
+      .band.center .band-inner {
+        text-align: center;
+      }
+      .band.center h2,
+      .band.center .lede {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .band.center .cta-inline {
+        justify-content: center;
+      }
+      .band.center .term {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      footer.foot {
+        background: #08080a;
+        color: rgba(232, 232, 232, 0.5);
+        padding: 2.6rem 2rem 3rem;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      footer.foot a {
+        color: rgba(232, 232, 232, 0.7);
+        text-decoration: none;
+      }
+      footer.foot a:hover {
+        color: #4f8ef7;
+      }
+      footer.foot .foot-links {
+        display: inline-flex;
+        gap: 1.4rem;
+        margin-bottom: 0.7rem;
+      }
+
+      /* scroll cue at the foot of the hero */
+      .scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: 1.5rem;
+        transform: translateX(-50%);
+        z-index: 5;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.66rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: rgba(59, 130, 246, 0.85);
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+        animation: cue-bob 2.4s ease-in-out infinite;
+      }
+      .scroll-cue svg {
+        width: 14px;
+        height: 14px;
+      }
+      .scroll-cue.hide {
+        opacity: 0;
+      }
+      @keyframes cue-bob {
+        0%,
+        100% {
+          transform: translate(-50%, 0);
+        }
+        50% {
+          transform: translate(-50%, 5px);
+        }
+      }
+
+      /* scroll-reveal */
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        transition-delay: calc(var(--d, 0) * 90ms);
+        will-change: opacity, transform;
+      }
+      [data-reveal].in {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (max-width: 860px) {
+        .row2 {
+          grid-template-columns: 1fr;
+          gap: 2.4rem;
+        }
+        .trio,
+        .duo {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .scroll-cue {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .scroll-cue {
+          animation: none;
+        }
+        [data-reveal] {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+      /* ── Agent terminal: a human asks, Claude searches via aveline ── */
+      .term-body .ln {
+        display: block;
+      }
+      .term-body .ln + .ln {
+        margin-top: 0.5rem;
+      }
+      /* the human's question — shell-style ">" prompt, bright text */
+      .term-body .ln.ask {
+        color: #f5f5f5;
+      }
+      .term-body .ln.ask .pfx {
+        color: #6ee7a0;
+      }
+      /* claude reaching for aveline */
+      .term-body .who {
+        color: rgba(232, 232, 232, 0.5);
+        font-weight: 600;
+      }
+      .term-body .ln.call .cmd {
+        color: #4f8ef7;
+      }
+      /* what aveline returns */
+      .term-body .ln.res {
+        color: rgba(232, 232, 232, 0.5);
+      }
+      /* claude's answer — the payoff */
+      .term-body .ln.answer {
+        margin-top: 0.7rem;
+        color: rgba(245, 245, 245, 0.92);
+      }
+      .term-body .ln.res b,
+      .term-body .ln.answer b {
+        color: #4f8ef7;
+        font-weight: 500;
+      }
+      .term-body.is-anim .ln {
+        opacity: 0;
+        transform: translateY(5px);
+        transition: opacity 0.45s ease, transform 0.45s ease;
+      }
+      .term-body.is-anim .ln.show {
+        opacity: 1;
+        transform: none;
+      }
+    </style>
+    <style>
+      /* ── mock: shared pieces ─────────────────────────────────── */
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+        background: #111;
+      }
+      .band.human .shot {
+        border-color: rgba(26, 20, 16, 0.18);
+        box-shadow: 0 26px 50px -28px rgba(26, 20, 16, 0.55);
+      }
+      .kicker {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #3b82f6;
+      }
+      .band.human .kicker { color: #a8692a; }
+      .mock-cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem 1.6rem;
+        margin-top: clamp(2rem, 5vh, 3rem);
+      }
+      .mock-cta .quiet {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85rem;
+        color: rgba(232, 232, 232, 0.6);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(232, 232, 232, 0.25);
+      }
+      .mock-cta .quiet:hover { color: #4f8ef7; border-color: #4f8ef7; }
+      .mock-cta .cta-btn.try { font-size: 1.15rem; padding: 1.05rem 2.2rem; }
+      @media (max-width: 720px) {
+        .mock-cta .cta-btn.try { font-size: 1.05rem; padding: 0.95rem 1.6rem; }
+      }
+
+      .lines { display: grid; gap: clamp(2.6rem, 8vh, 5rem); max-width: 900px; margin: 0 auto; }
+      .lines h2 { max-width: 20ch; }
+      .lines .l2 { margin-left: auto; text-align: right; }
+      .lines .l3 { margin: 0 auto; text-align: center; }
+      .big-shot { max-width: 1100px; margin: 0 auto; }
+      .big-shot .shot { border-radius: 16px; }
+      .phone-shot { display: none; }
+      @media (max-width: 720px) {
+        .lines .l2, .lines .l3 { text-align: left; margin: 0; }
+        .big-shot .desk { display: none; }
+        .phone-shot { display: block; max-width: 340px; margin: 0 auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="split">
+      <!-- LEFT: human / wiki -->
+      <section class="pane human">
+        <canvas class="canvas-organic"></canvas>
+        <div class="pane-brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <clipPath id="brandMark">
+                <rect x="1" y="1" width="30" height="30" rx="7.5" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#brandMark)">
+              <rect x="0" y="0" width="16" height="32" fill="#ffffff" />
+              <rect x="16" y="0" width="16" height="32" fill="#08080a" />
+              <rect x="15.4" y="0" width="1.2" height="32" fill="#3B82F6" opacity="0.9" />
+              <circle cx="8.4" cy="16" r="3.4" fill="#1a1410" />
+              <rect x="22" y="9.5" width="3.4" height="13" rx="1.7" fill="#3B82F6" />
+            </g>
+            <rect x="1" y="1" width="30" height="30" rx="7.5" fill="none" stroke="#1a1410" stroke-opacity="0.55" stroke-width="1.5" />
+          </svg>
+          Aveline
+        </div>
+        <div class="content">
+          <div class="pane-label">For humans</div>
+          <h1>A wiki <span class="you">you</span> can<br />easily understand</h1>
+        </div>
+      </section>
+
+      <!-- RIGHT: agent / api -->
+      <section class="pane agent">
+        <canvas class="canvas-matrix"></canvas>
+        <a class="pane-brand" href="https://github.com/aveline-ai" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+            ></path>
+          </svg>
+          <span class="pane-brand-text">view code</span>
+        </a>
+        <div class="content">
+          <div class="pane-label">For agents</div>
+          <h1>A wiki <span class="you">it</span> can<br />easily maintain</h1>
+        </div>
+      </section>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>scroll</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+      </div>
+    </div>
+
+    <!-- ══ BELOW THE FOLD: mock "Three lines" ══ -->
+    <main class="story">
+      <section class="band agent">
+        <span class="seam" aria-hidden="true"></span>
+        <div class="band-inner lines">
+          <h2 class="l1" data-reveal style="--d: 1">Talk to your agent. <span class="hl">Tap to ship.</span></h2>
+          <h2 class="l2" data-reveal style="--d: 1">Docs that say who changed them, <span class="hl">and why</span>.</h2>
+          <h2 class="l3" data-reveal style="--d: 1">On <span class="hl">your</span> server.</h2>
+        </div>
+      </section>
+      <section class="band agent" style="padding-top: 0">
+        <div class="band-inner big-shot" data-reveal style="--d: 1; max-width: 1100px">
+          <img class="shot desk" src="img/app-chat.png" alt="The Aveline chat with a Ship it card" loading="lazy" />
+          <img class="shot phone-shot" src="img/app-chat-phone.png" alt="The Aveline chat on a phone with a Ship it card" loading="lazy" />
+        </div>
+      </section>
+
+      <section class="band agent center" id="get-started">
+        <span class="seam" aria-hidden="true"></span>
+        <div class="band-inner">
+          <h2 data-reveal style="--d: 1">Read the <span class="hl">code</span></h2>
+          <p class="lede" data-reveal style="--d: 2">Open source and self-hosted.</p>
+          <div class="mock-cta" data-reveal style="--d: 3">
+            <a class="cta-btn try" href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">Get it on GitHub</a>
+            <a class="quiet" href="https://github.com/aveline-ai/aveline#self-hosting-docker-compose" target="_blank" rel="noopener">read how to self-host</a>
+          </div>
+        </div>
+      </section>
+      <footer class="foot">
+        <div class="foot-links">
+          <a href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">github</a>
+        </div>
+        <div>Aveline · for you and your agents · open source</div>
+      </footer>
+    </main>
+
+    <script>
+      /* ============================================================
+         LEFT — organic side: slow sine waves + drifting soft motes
+      ============================================================ */
+      (function () {
+        const canvas = document.querySelector(".canvas-organic");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        let w = 0;
+        let h = 0;
+        let t = 0;
+        let motes = [];
+
+        function resize() {
+          w = canvas.parentElement.clientWidth;
+          h = canvas.parentElement.clientHeight;
+          canvas.width = w * DPR;
+          canvas.height = h * DPR;
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          seed();
+        }
+
+        function seed() {
+          motes = [];
+          const count = Math.round((w * h) / 22000);
+          for (let i = 0; i < count; i++) {
+            motes.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 1 + Math.random() * 2.5,
+              vx: (Math.random() - 0.5) * 0.08,
+              vy: (Math.random() - 0.5) * 0.08,
+              phase: Math.random() * Math.PI * 2,
+              freq: 0.005 + Math.random() * 0.008,
+              alpha: 0.06 + Math.random() * 0.1,
+            });
+          }
+        }
+
+        let raf = 0;
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          t += 1;
+
+          // sine wave bands (slow horizontal ribbons) — visible but unobtrusive
+          const waveCount = 4;
+          for (let band = 0; band < waveCount; band++) {
+            const yBase = h * (0.18 + band * 0.2);
+            const amp = h * 0.08;
+            const speed = t * 0.005 * (band + 1) * 0.4;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+              const y =
+                yBase +
+                Math.sin((x / (140 + band * 60)) + speed + band) * amp +
+                Math.sin((x / 320) + speed * 0.5) * (amp * 0.35);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            const baseAlpha = 0.13 - band * 0.02;
+            ctx.strokeStyle = "rgba(26,20,16," + baseAlpha + ")";
+            ctx.lineWidth = 1.15;
+            ctx.stroke();
+          }
+
+          // motes drifting on bezier-y paths
+          for (const m of motes) {
+            m.phase += m.freq;
+            m.x += m.vx + Math.cos(m.phase) * 0.2;
+            m.y += m.vy + Math.sin(m.phase) * 0.15;
+            if (m.x < -10) m.x = w + 10;
+            else if (m.x > w + 10) m.x = -10;
+            if (m.y < -10) m.y = h + 10;
+            else if (m.y > h + 10) m.y = -10;
+
+            ctx.fillStyle = "rgba(26,20,16," + (m.alpha + 0.03) + ")";
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          raf = requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (!raf) raf = requestAnimationFrame(tick);
+        }
+        function stop() {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+        }
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function obey() {
+          stop();
+          if (!reduced.matches) start();
+        }
+
+        window.addEventListener("resize", () => {
+          resize();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stop();
+          else obey();
+        });
+        reduced.addEventListener && reduced.addEventListener("change", obey);
+
+        resize();
+        obey();
+      })();
+
+      /* ============================================================
+         RIGHT — agent side: matrix-style character cascade
+      ============================================================ */
+      (function () {
+        const canvas = document.querySelector(".canvas-matrix");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        let w = 0;
+        let h = 0;
+        let cols = 0;
+        let drops = [];
+        const FONT_SIZE = 14;
+        const CHARS =
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]<>=/+-*?!#$%&";
+
+        function resize() {
+          w = canvas.parentElement.clientWidth;
+          h = canvas.parentElement.clientHeight;
+          canvas.width = w * DPR;
+          canvas.height = h * DPR;
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          cols = Math.ceil(w / FONT_SIZE);
+          drops = new Array(cols).fill(0).map(() => ({
+            y: -Math.random() * h,
+            speed: 0.4 + Math.random() * 1.0,
+            len: 8 + Math.floor(Math.random() * 18),
+          }));
+        }
+
+        let raf = 0;
+        function tick() {
+          // trail fade — slightly stronger so the screen doesn't crowd with white
+          ctx.fillStyle = "rgba(8,8,10,0.24)";
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.font = FONT_SIZE + "px 'JetBrains Mono', monospace";
+          ctx.textBaseline = "top";
+
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i];
+            const x = i * FONT_SIZE;
+            // head — softer, not blinding
+            const headChar = CHARS[(Math.random() * CHARS.length) | 0];
+            ctx.fillStyle = "rgba(245,245,245,0.55)";
+            ctx.fillText(headChar, x, d.y);
+
+            // tail
+            for (let k = 1; k < d.len; k++) {
+              const yy = d.y - k * FONT_SIZE;
+              if (yy < -FONT_SIZE) break;
+              const alpha = (1 - k / d.len) * 0.22;
+              ctx.fillStyle = "rgba(245,245,245," + alpha + ")";
+              const c = CHARS[(Math.random() * CHARS.length) | 0];
+              ctx.fillText(c, x, yy);
+            }
+
+            d.y += FONT_SIZE * d.speed * 0.55;
+            if (d.y > h + d.len * FONT_SIZE) {
+              d.y = -Math.random() * h * 0.5;
+              d.speed = 0.4 + Math.random() * 1.0;
+              d.len = 8 + Math.floor(Math.random() * 18);
+            }
+          }
+
+          raf = requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (!raf) raf = requestAnimationFrame(tick);
+        }
+        function stop() {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+        }
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        function obey() {
+          stop();
+          if (!reduced.matches) start();
+        }
+
+        window.addEventListener("resize", resize);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stop();
+          else obey();
+        });
+        reduced.addEventListener && reduced.addEventListener("change", obey);
+
+        resize();
+        obey();
+      })();
+
+      /* ============================================================
+         SCROLL — reveal-on-enter + hero scroll cue
+      ============================================================ */
+      (function () {
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        const reveals = document.querySelectorAll("[data-reveal]");
+
+        if (reduced || !("IntersectionObserver" in window)) {
+          reveals.forEach((el) => el.classList.add("in"));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting) {
+                  e.target.classList.add("in");
+                  io.unobserve(e.target);
+                }
+              });
+            },
+            { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+          );
+          reveals.forEach((el) => io.observe(el));
+        }
+
+        const cue = document.querySelector(".scroll-cue");
+        if (cue) {
+          window.addEventListener(
+            "scroll",
+            () => {
+              if (window.scrollY > 60) cue.classList.add("hide");
+              else cue.classList.remove("hide");
+            },
+            { passive: true }
+          );
+        }
+      })();
+
+      /* ============================================================
+         AGENT TERMINAL — Claude recalling + saving via aveline, looped
+      ============================================================ */
+      (function () {
+        const term = document.getElementById("agentTerm");
+        if (!term) return;
+        const lines = Array.from(term.querySelectorAll(".ln"));
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        if (reduced || !lines.length) return; // leave fully shown, no loop
+
+        term.classList.add("is-anim");
+        let timers = [];
+        let running = false;
+
+        function clear() {
+          timers.forEach(clearTimeout);
+          timers = [];
+        }
+        function play() {
+          lines.forEach((l) => l.classList.remove("show"));
+          const step = 760;
+          lines.forEach((l, i) => {
+            timers.push(
+              setTimeout(() => l.classList.add("show"), 300 + i * step)
+            );
+          });
+          timers.push(setTimeout(play, 300 + lines.length * step + 2800));
+        }
+        function start() {
+          if (running) return;
+          running = true;
+          play();
+        }
+        function stop() {
+          running = false;
+          clear();
+        }
+
+        if ("IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting) start();
+                else stop();
+              });
+            },
+            { threshold: 0.3 }
+          );
+          io.observe(term);
+        } else {
+          start();
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            stop();
+            return;
+          }
+          const r = term.getBoundingClientRect();
+          if (r.top < window.innerHeight && r.bottom > 0) start();
+        });
+      })();
+    </script>
+  </body>
+</html>
