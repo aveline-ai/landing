@@ -1220,6 +1220,314 @@
         transform: none;
       }
     </style>
+    <style>
+      /* ── mock: shared pieces ─────────────────────────────────── */
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+        background: #111;
+      }
+      .band.human .shot {
+        border-color: rgba(26, 20, 16, 0.18);
+        box-shadow: 0 26px 50px -28px rgba(26, 20, 16, 0.55);
+      }
+      .kicker {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #3b82f6;
+      }
+      .band.human .kicker { color: #a8692a; }
+      .mock-cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem 1.6rem;
+        margin-top: clamp(2rem, 5vh, 3rem);
+      }
+      .mock-cta .quiet {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85rem;
+        color: rgba(232, 232, 232, 0.6);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(232, 232, 232, 0.25);
+      }
+      .mock-cta .quiet:hover { color: #4f8ef7; border-color: #4f8ef7; }
+      .mock-cta .cta-btn.try { font-size: 1.15rem; padding: 1.05rem 2.2rem; }
+      @media (max-width: 720px) {
+        .mock-cta .cta-btn.try { font-size: 1.05rem; padding: 0.95rem 1.6rem; }
+      }
+
+      /* ── mock F: the walkthrough ─────────────────────────────────
+         A hand-built replica of the app (not the app), in v2's tokens:
+         ink #0f1010 page, #070707 bar, #171718 cards, paper #e8e8ea,
+         blue #3b82f6, amber #e09150, green #5bb98c; radii 4/8/10/14. */
+      .wt-band { padding-top: clamp(3.5rem, 8vh, 6rem); }
+      .wt-head { text-align: center; }
+      .wt-head h2 { margin: 0 auto; max-width: none; }
+      .wt-stage { position: relative; max-width: 1200px; margin: clamp(2rem, 5vh, 3rem) auto 0; }
+      .wt-frame {
+        position: relative; width: 100%; aspect-ratio: 1200 / 720; overflow: hidden;
+        border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 40px 80px -40px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.5), 0 0 60px -20px rgba(59,130,246,0.25);
+        background: #0f1010;
+      }
+      .wt-demo-tag {
+        position: absolute; top: -0.9rem; right: 1rem; z-index: 3;
+        font: 500 0.68rem/1 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase;
+        color: rgba(232,232,232,0.55); background: #08080a; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 0.45rem 0.7rem;
+      }
+      .wt-controls { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; }
+      .wt-play {
+        flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18);
+        background: #111215; color: #e8e8ea; cursor: pointer; display: grid; place-items: center;
+      }
+      .wt-play:focus-visible, .wt-steps button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; }
+      .wt-play svg { width: 14px; height: 14px; }
+      .wt-track { position: relative; flex: 1; }
+      .wt-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+      .wt-line i { position: absolute; inset: 0; background: #3b82f6; transform-origin: 0 50%; transform: scaleX(0); }
+      .wt-steps { position: relative; display: flex; justify-content: space-between; list-style: none; }
+      .wt-steps button {
+        width: 14px; height: 14px; border-radius: 50%; border: 2px solid #3b4250; background: #08080a; cursor: pointer; padding: 0;
+        transition: background 0.2s, border-color 0.2s, transform 0.2s;
+      }
+      .wt-steps button.done { background: #3b82f6; border-color: #3b82f6; }
+      .wt-steps button.now { border-color: #3b82f6; transform: scale(1.35); }
+      .wt-captions { list-style: none; margin-top: 1.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem 1.4rem; counter-reset: beat; }
+      .wt-captions li { font-size: 0.92rem; line-height: 1.4; color: rgba(232,232,232,0.45); padding-left: 1.6rem; position: relative; transition: color 0.3s; }
+      .wt-captions li::before { counter-increment: beat; content: counter(beat); position: absolute; left: 0; top: 0.05rem; font: 600 0.72rem/1.25rem "JetBrains Mono", monospace; color: rgba(59,130,246,0.6); }
+      .wt-captions li.now { color: #f5f5f5; }
+      .wt-captions li.now::before { color: #3b82f6; }
+      .wt-saw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.5rem); margin-top: clamp(2.6rem, 6vh, 3.6rem); }
+      .wt-saw h3 { font-family: "Fraunces", serif; font-weight: 500; font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.2; color: #f5f5f5; }
+      .wt-saw p { margin-top: 0.4rem; color: rgba(232,232,232,0.6); font-size: 0.95rem; line-height: 1.5; }
+      .wt-stills { display: none; }
+
+      /* the replica, drawn at 1200 x 720 and scaled to fit */
+      .wt-win {
+        position: absolute; left: 0; top: 0; width: 1200px; height: 720px; transform-origin: 0 0;
+        font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 1.45; color: #e8e8ea; background: #0f1010; overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wt-win * { box-sizing: border-box; }
+      .wt-bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 28px; padding: 0 22px; background: #070707; border-bottom: 1px solid rgba(255,255,255,0.06); z-index: 5; }
+      .wt-ws { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: #f4f4f5; }
+      .wt-logo { width: 18px; height: 22px; border-radius: 5px; background: linear-gradient(90deg, #fff 0 50%, #08080a 50%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); position: relative; }
+      .wt-logo::after { content: ""; position: absolute; right: 4px; top: 6px; width: 2.5px; height: 10px; border-radius: 2px; background: #3b82f6; }
+      .wt-chev { width: 7px; height: 7px; border-right: 1.5px solid #8b8c93; border-bottom: 1.5px solid #8b8c93; transform: rotate(45deg) translateY(-3px); }
+      .wt-tabs { display: flex; gap: 6px; }
+      .wt-tabs span { padding: 7px 13px; border-radius: 8px; color: #a8a9b0; font-weight: 600; font-size: 13px; transition: background 0.25s, color 0.25s; }
+      .wt-tabs span.on { background: #232426; color: #f4f4f5; }
+      .wt-tabs em { font-style: normal; font-weight: 500; color: #8b8c93; margin-left: 4px; }
+      .wt-right { margin-left: auto; display: flex; align-items: center; gap: 18px; color: #e8e8ea; font-weight: 600; }
+      .wt-bellicon { width: 15px; height: 16px; border: 1.6px solid #c8c9cf; border-radius: 7px 7px 3px 3px; position: relative; }
+      .wt-me { display: flex; align-items: center; gap: 7px; }
+      .av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 11px/1 "Inter", sans-serif; color: #0f1010; }
+      .av.ann { background: #f27ba1; } .av.bo { background: #62c370; } .av.agent { background: #e09150; color: #0f1010; }
+      .chip { display: inline-block; font: 600 8.5px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.06em; padding: 3px 5px 2px; border-radius: 4px; vertical-align: 1px; }
+      .chip.agent { background: #e09150; color: #0f1010; }
+      .chip.person { border: 1px solid rgba(255,255,255,0.2); color: #a8a9b0; }
+      .chip.live { background: rgba(91,185,140,0.12); color: #5bb98c; border: 1px solid rgba(91,185,140,0.3); }
+
+      .wt-sec { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; display: flex; opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0s linear 0.45s; }
+      .wt-sec.on { opacity: 1; visibility: visible; transition: opacity 0.45s ease; }
+      .wt-rail { flex: none; width: 300px; background: #171718; border-right: 1px solid rgba(255,255,255,0.06); padding: 14px 0; }
+      .wt-railhead { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #a8a9b0; font-size: 12px; }
+      .wt-new { background: #3b82f6; color: #fff; font-weight: 600; font-size: 12.5px; padding: 8px 14px; border-radius: 999px; }
+      .wt-item { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); position: relative; }
+      .wt-item.sel { background: #1f2022; }
+      .wt-item.sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #e09150; }
+      .wt-item b { display: block; font-size: 14px; color: #f4f4f5; }
+      .wt-item small { display: block; color: #a8a9b0; font-size: 12px; margin-top: 3px; }
+      .wt-item .t { position: absolute; right: 16px; top: 14px; font-size: 11.5px; color: #8b8c93; }
+      .wt-needs { display: inline-block; background: #e09150; color: #0f1010; font-weight: 700; font-size: 11px; border-radius: 999px; padding: 1px 7px; margin-right: 6px; }
+      .wt-main { position: relative; flex: 1; overflow: hidden; }
+      .wt-threadhead { position: absolute; left: 0; right: 0; top: 0; height: 58px; padding: 10px 70px; background: #141516; border-bottom: 1px solid rgba(255,255,255,0.06); z-index: 3; display: flex; align-items: center; }
+      .wt-threadhead b { font-size: 14px; color: #f4f4f5; display: block; }
+      .wt-threadhead small { color: #a8a9b0; font-size: 12px; }
+      .wt-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e09150; margin-right: 6px; vertical-align: 0; }
+      .wt-here { margin-left: auto; display: flex; align-items: center; gap: 6px; color: #8b8c93; font-size: 12px; }
+      .wt-here .av { box-shadow: 0 0 0 2px #141516; }
+      .wt-scroll { position: absolute; left: 0; right: 0; top: 58px; bottom: 84px; overflow: hidden; }
+      .wt-msgs { padding: 18px 70px 12px; transition: transform 0.6s cubic-bezier(0.2,0.8,0.2,1); will-change: transform; }
+      .wt-msg { display: grid; grid-template-columns: 26px 1fr; gap: 10px; margin-bottom: 16px; transition: opacity 0.35s ease, transform 0.35s ease; }
+      .wt-msg.mine { grid-template-columns: 1fr; justify-items: end; }
+      .wt-msg .who { font-weight: 600; color: #f4f4f5; font-size: 12.5px; margin-bottom: 4px; }
+      .wt-msg .who span { color: #8b8c93; font-weight: 400; margin-left: 6px; font-size: 11.5px; }
+      .wt-bubble { display: inline-block; background: #171718; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 9px 13px; max-width: 560px; font-size: 13.5px; color: #e8e8ea; }
+      .wt-msg.mine .wt-bubble { background: #1d3157; border-color: rgba(59,130,246,0.35); }
+      .hide { opacity: 0; transform: translateY(8px); }
+      .gone { display: none !important; }
+      .wt-react { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; border: 1px solid rgba(59,130,246,0.45); background: rgba(59,130,246,0.12); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; color: #cdd9f5; transition: opacity 0.3s, transform 0.3s; }
+      .wt-react svg { width: 11px; height: 11px; }
+      .wt-typing { color: #8b8c93; font-size: 12px; font-style: italic; margin: -6px 0 12px 36px; transition: opacity 0.3s; }
+
+      .wt-form { width: 330px; background: #171718; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; }
+      .wt-form h6 { font: 700 10.5px/1 "Inter", sans-serif; letter-spacing: 0.08em; color: #a8a9b0; margin-bottom: 8px; }
+      .wt-form .q { font-weight: 600; color: #f4f4f5; font-size: 13px; margin: 10px 0 6px; }
+      .wt-opt { display: flex; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; transition: border-color 0.2s, background 0.2s; }
+      .wt-opt i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #696970; transition: border-color 0.2s, box-shadow 0.2s; }
+      .wt-opt.pick { border-color: #3b82f6; background: rgba(59,130,246,0.1); }
+      .wt-opt.pick i { border-color: #3b82f6; box-shadow: inset 0 0 0 3px #171718, inset 0 0 0 8px #3b82f6; }
+      .wt-opt small { color: #8b8c93; margin-left: auto; }
+      .wt-opt .typed { color: #f4f4f5; }
+      .wt-opt .ph { color: #696970; }
+      .wt-formfoot { display: flex; justify-content: flex-end; margin-top: 10px; }
+      .wt-btn { display: inline-block; border-radius: 999px; padding: 8px 18px; font-weight: 600; font-size: 12.5px; background: #3b82f6; color: #fff; }
+      .wt-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: #e8e8ea; }
+      .wt-answered { margin-top: 8px; font-size: 12px; color: #5bb98c; }
+
+      .wt-grid { display: grid; grid-template-columns: 70px repeat(2, 92px); gap: 8px; align-items: center; background: #171718; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; margin-top: 6px; }
+      .wt-grid .h { font-size: 11px; font-weight: 600; color: #a8a9b0; text-align: center; }
+      .wt-grid .r { font-size: 11px; color: #a8a9b0; }
+      .ph-mock { width: 92px; height: 64px; border-radius: 8px; background: #20232a; border: 1px solid rgba(255,255,255,0.08); padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; transition: box-shadow 0.2s; }
+      .ph-mock b { border-radius: 2px; background: #3b82f6; opacity: 0.75; }
+      .ph-mock.b b { background: #b79cff; }
+      .ph-mock.sel { box-shadow: 0 0 0 2px #3b82f6; }
+      .wt-viewer { position: absolute; inset: 0; z-index: 4; background: rgba(6,6,7,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s linear 0.35s; }
+      .wt-viewer.on { opacity: 1; visibility: visible; transition: opacity 0.35s; }
+      .wt-vhead { display: flex; align-items: center; gap: 14px; font-size: 13px; color: #a8a9b0; }
+      .wt-vhead b { color: #f4f4f5; }
+      .wt-arrow { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); display: grid; place-items: center; color: #e8e8ea; font-weight: 700; }
+      .wt-phone { width: 210px; height: 380px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.16); background: #14161b; padding: 34px 16px; position: relative; }
+      .wt-phone .pages { position: absolute; inset: 34px 16px; transition: opacity 0.35s; }
+      .wt-phone .tiles { display: grid; gap: 8px; margin-top: 14px; }
+      .wt-phone .tiles.a { grid-template-columns: repeat(5, 1fr); }
+      .wt-phone .tiles.b { grid-template-columns: repeat(4, 1fr); }
+      .wt-phone .tiles i { aspect-ratio: 1; border-radius: 6px; background: #3b82f6; display: grid; place-items: center; font: 700 10px/1 "Inter"; font-style: normal; color: #0f1010; }
+      .wt-phone .tiles.b i { background: #b79cff; }
+      .wt-phone .ttl { height: 8px; width: 60%; border-radius: 4px; background: rgba(255,255,255,0.25); }
+
+      .wt-card { width: 470px; background: #171718; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; margin: 4px 0 16px 36px; transition: opacity 0.35s, transform 0.35s; }
+      .wt-card h6 { font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: #a8a9b0; }
+      .wt-card h5 { font-size: 16px; color: #f4f4f5; margin: 8px 0 2px; font-weight: 600; }
+      .wt-card code { font: 12px ui-monospace, Menlo, monospace; color: #a8a9b0; }
+      .wt-card p { margin: 6px 0 12px; color: #a8a9b0; }
+      .wt-cardbtns { display: flex; gap: 10px; }
+      .wt-cardbtns .ship { flex: 1; text-align: center; padding: 10px; border-radius: 10px; background: #e09150; color: #0f1010; font-weight: 700; }
+      .wt-cardbtns .no { padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); font-weight: 600; }
+      .wt-state { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(91,185,140,0.12); color: #5bb98c; font-weight: 600; transition: opacity 0.3s; }
+
+      .wt-composer { position: absolute; left: 70px; right: 70px; bottom: 20px; height: 44px; border-radius: 999px; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; padding: 0 18px; color: #696970; font-size: 14px; }
+      .wt-composer .txt { color: #f4f4f5; white-space: nowrap; overflow: hidden; }
+      .wt-caret { display: inline-block; width: 1.5px; height: 17px; background: #3b82f6; margin-left: 1px; vertical-align: -3px; animation: wt-blink 1s steps(1) infinite; }
+      @keyframes wt-blink { 50% { opacity: 0; } }
+      .wt-send { position: absolute; right: 5px; top: 5px; width: 34px; height: 34px; border-radius: 50%; background: #2c2d30; transition: background 0.2s; }
+      .wt-send.ready { background: #3b82f6; }
+
+      .wt-pane { flex: 1; padding: 26px 80px; position: relative; overflow: hidden; }
+      .wt-pane h3 { font-size: 15px; color: #f4f4f5; font-weight: 600; }
+      .wt-pane .sub { color: #a8a9b0; font-size: 12px; margin-top: 2px; }
+      .wt-rel { margin-top: 30px; }
+      .wt-rel p { font-size: 17px; color: #f4f4f5; margin: 14px 0 18px; }
+      .wt-meta { color: #a8a9b0; font-size: 12.5px; margin-top: 8px; }
+      .wt-meta a { color: #4f8ef7; font-weight: 600; text-decoration: none; }
+      .wt-newrow { transition: opacity 0.4s, transform 0.4s; }
+      .wt-doc h1 { font-size: 30px; font-weight: 700; color: #f4f4f5; margin: 6px 0 8px; letter-spacing: -0.01em; }
+      .wt-doc .why { margin-top: 8px; display: inline-block; border-left: 2px solid #e09150; padding: 3px 10px; color: #e8e8ea; background: rgba(224,145,80,0.08); border-radius: 0 6px 6px 0; }
+      .wt-doc h2 { font-size: 19px; color: #f4f4f5; margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .wt-doc p { color: #e8e8ea; font-size: 14px; max-width: 620px; }
+      .wt-doc mark { background: rgba(224,145,80,0.25); color: inherit; border-radius: 3px; padding: 0 2px; transition: background 0.6s; }
+      .wt-hist { margin-top: 18px; }
+      .wt-hrow { display: grid; grid-template-columns: 54px 1fr; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06); transition: opacity 0.3s, transform 0.3s; }
+      .wt-hrow b { color: #f4f4f5; }
+      .wt-hrow .now { color: #5bb98c; font-size: 11px; display: block; }
+      .wt-hrow div div { margin-top: 3px; font-size: 12px; color: #a8a9b0; }
+      .wt-chart { margin-top: 18px; width: 640px; }
+      .wt-chart .hd { display: flex; justify-content: space-between; font-size: 12px; color: #a8a9b0; margin-bottom: 8px; }
+      .wt-chart .hd b { color: #f4f4f5; font-family: ui-monospace, Menlo, monospace; }
+      .wt-chart svg { display: block; width: 640px; height: 250px; }
+      .wt-chart .grid line { stroke: rgba(255,255,255,0.08); stroke-dasharray: 3 4; }
+      .wt-chart .ax text { fill: #8b8c93; font: 11px "Inter", sans-serif; }
+      .wt-chart .ln { fill: none; stroke: #3b82f6; stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 900; stroke-dashoffset: 900; transition: stroke-dashoffset 2.6s cubic-bezier(0.3,0.6,0.2,1); }
+      .wt-chart.drawn .ln { stroke-dashoffset: 0; }
+      .wt-chart .pt { fill: #3b82f6; opacity: 0; transition: opacity 0.4s 2.2s; }
+      .wt-chart.drawn .pt { opacity: 1; }
+      .wt-chart .area { fill: url(#wtfade); opacity: 0; transition: opacity 0.8s 1.8s; }
+      .wt-chart.drawn .area { opacity: 1; }
+
+      .wt-cursor { position: absolute; left: 0; top: 0; z-index: 20; width: 22px; height: 22px; transform: translate(600px, 400px); transition: transform 0.75s cubic-bezier(0.45,0.05,0.25,1); pointer-events: none; will-change: transform; }
+      .wt-cursor svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+      .wt-cursor::after { content: ""; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; background: rgba(59,130,246,0.55); transform: scale(0); opacity: 0; }
+      .wt-cursor.click::after { animation: wt-click 0.45s ease-out; }
+      @keyframes wt-click { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }
+      .wt-instant, .wt-instant * { transition: none !important; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wt-caret { animation: none; }
+        .wt-cursor { display: none; }
+      }
+      @media (max-width: 760px) {
+        .wt-live { display: none; }
+        .wt-stills { display: grid; gap: 2rem; margin-top: 2rem; }
+        .wt-still figure { margin: 0; }
+        .wt-still .crop { position: relative; width: 100%; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: #0f1010; }
+        .wt-still .wt-win { position: absolute; }
+        .wt-still figcaption { margin-top: 0.7rem; color: #e8e8e8; font-size: 0.95rem; line-height: 1.45; }
+        .wt-still figcaption span { font: 600 0.72rem/1 "JetBrains Mono", monospace; color: #3b82f6; margin-right: 0.5rem; }
+        .wt-saw { grid-template-columns: 1fr; }
+      }
+      .wt-cam { position: absolute; inset: 0; }
+      .wt-live-win { transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1); will-change: transform; }
+      .wt-vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+        background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+      .wt-frame.focused .wt-vignette { opacity: 1; }
+      .wt-instant .wt-vignette { transition: none; }
+      .wt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @media (prefers-reduced-motion: reduce) {
+        .wt-live-win, .wt-live-win *, .wt-vignette { transition: none !important; }
+      }
+
+      /* ── F v2: focus by dimming, few camera moves, the monitoring payoff ── */
+      .wt-live-win { transition: transform 1.8s cubic-bezier(0.4, 0, 0.2, 1); }
+      .wt-cam { transition: opacity 0.7s ease; }
+      .wt-frame.fading .wt-cam { opacity: 0; }
+      .wt-win .wt-rail, .wt-win .wt-threadhead, .wt-win .wt-composer, .wt-win .wt-msgs > *, .wt-win .wt-pane > *, .wt-win .wt-dash > * { transition: opacity 0.7s ease; }
+      .wt-win.spot .wt-sec.on .wt-rail,
+      .wt-win.spot .wt-threadhead,
+      .wt-win.spot .wt-composer:not(.lit),
+      .wt-win.spot .wt-msgs > :not(.lit),
+      .wt-win.spot .wt-pane > :not(.lit) { opacity: 0.32; }
+      .wt-win .wt-msgs > .hide, .wt-win.spot .wt-msgs > .hide { opacity: 0; }
+      .wt-empty { color: #696970; font-size: 13px; text-align: center; padding-top: 190px; transition: opacity 0.4s; }
+      .wt-dash { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 14px; }
+      .wt-panel { background: #141516; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px 14px; }
+      .wt-panel .hd { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; color: #8b8c93; margin-bottom: 4px; }
+      .wt-panel .hd b { font: 600 12px ui-monospace, Menlo, monospace; color: #f4f4f5; }
+      .wt-panel .big { font-size: 13px; color: #e8e8ea; margin-bottom: 2px; }
+      .wt-panel .big em { font-style: normal; font-weight: 700; color: #5bb98c; }
+      .wt-panel svg { display: block; width: 100%; height: auto; }
+      .wt-panel .grid line { stroke: rgba(255,255,255,0.07); stroke-dasharray: 3 4; }
+      .wt-panel .ax text { fill: #8b8c93; font: 10px "Inter", sans-serif; }
+      .wt-panel .mk line { stroke: #e09150; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .wt-panel .mk text { fill: #e09150; font: 700 10px ui-monospace, Menlo, monospace; }
+      .wt-panel .ln { fill: none; stroke: #3b82f6; stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 2.2s cubic-bezier(0.3, 0.6, 0.2, 1); }
+      .wt-panel .ln.good { stroke: #5bb98c; }
+      .wt-panel .area { opacity: 0; transition: opacity 0.8s 1.4s; }
+      .wt-panel .mk { opacity: 0; transition: opacity 0.6s 0.9s; }
+      .wt-panel .bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 1s cubic-bezier(0.3, 0.6, 0.2, 1); }
+      .wt-panel .bar.after { transition-delay: 0.5s; fill: #3b82f6; }
+      .wt-panel .bar.before { fill: #3a3d45; }
+      .wt-panel .leg { font-size: 10.5px; color: #8b8c93; display: flex; gap: 12px; margin-top: 2px; }
+      .wt-panel .leg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+      .wt-panel table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+      .wt-panel th { text-align: left; font-weight: 600; color: #8b8c93; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .wt-panel td { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #e8e8ea; transition: opacity 0.5s; }
+      .wt-panel td.up { color: #5bb98c; font-weight: 600; }
+      .wt-panel tr.row { opacity: 0; transition: opacity 0.5s; }
+      .wt-panel.drawn .ln { stroke-dashoffset: 0; }
+      .wt-panel.drawn .area, .wt-panel.drawn .mk, .wt-panel.drawn tr.row { opacity: 1; }
+      .wt-panel.drawn .bar { transform: scaleY(1); }
+      .wt-panel.drawn tr.row:nth-child(2) { transition-delay: 0.2s; } .wt-panel.drawn tr.row:nth-child(3) { transition-delay: 0.4s; } .wt-panel.drawn tr.row:nth-child(4) { transition-delay: 0.6s; } .wt-panel.drawn tr.row:nth-child(5) { transition-delay: 0.8s; }
+      @media (prefers-reduced-motion: reduce) { .wt-cam, .wt-panel *, .wt-win * { transition: none !important; } }
+    </style>
   </head>
   <body>
     <div class="split">
@@ -1273,129 +1581,573 @@
       </div>
     </div>
 
-    <!-- ══ SCROLL STORY ══════════════════════════════════════════ -->
+    <!-- ══ BELOW THE FOLD: the walkthrough (a scripted replica of the app, not the app) ══ -->
     <main class="story">
-      <!-- THE PROBLEM — parchment -->
-      <section class="band agent">
+      <section class="band agent wt-band">
         <span class="seam" aria-hidden="true"></span>
-        <div class="band-inner">
-          <div class="row2">
-            <div class="copy">
-              <h2 data-reveal style="--d: 1">
-                Every wiki you've had quietly <span class="hl">went stale</span>
-              </h2>
-              <p class="lede" data-reveal style="--d: 2">
-                It always starts tidy. Then the work moves on, and nobody
-                goes back to fix the page. Six months later, no one knows
-                which docs to trust.
-              </p>
+        <div class="band-inner" style="max-width: 1200px">
+          <div class="wt-head">
+            <h2 data-reveal style="--d: 1">See it <span class="hl">work</span></h2>
+          </div>
+
+          <!-- What the demo shows, for screen readers (the window itself is decoration). -->
+          <ol class="wt-sr" id="wt-beats">
+            <li>A person asks for a change in the chat.</li>
+            <li>The agent asks two questions as a form; the person taps an answer and types one.</li>
+            <li>The agent posts mocks as a grid; the person flips between two looks.</li>
+            <li>A teammate joins the thread, replies and reacts.</li>
+            <li>The agent posts a ship card; the owner taps Ship it; it goes live in v13.</li>
+            <li>Releases shows v13 on top, live, recorded by the agent.</li>
+            <li>Docs: the agent updated a doc with its reason; the history shows person and agent.</li>
+            <li>After the release: charts from saved queries show missed taps falling and completed levels rising since v13.</li>
+          </ol>
+
+          <div class="wt-stage wt-live" data-reveal style="--d: 2">
+            <span class="wt-demo-tag" aria-hidden="true">demo</span>
+            <div class="wt-frame" aria-hidden="true">
+              <div class="wt-cam"></div>
             </div>
-            <div class="visual" data-reveal style="--d: 2">
-              <div class="doc-card">
-                <div class="doc-head">
-                  <span class="doc-title">deploy-runbook.md</span>
-                  <span class="doc-stamp">edited 9 months ago</span>
-                </div>
-                <p class="doc-line">Staging deploys run through <s>Jenkins</s>.</p>
-                <p class="doc-line faded">Ping Priya for the staging creds.</p>
-                <p class="doc-line faded">Nightly cron fires at <s>2am UTC</s>.</p>
-                <div class="doc-foot">Jenkins is gone. Priya left in March.</div>
+            <div class="wt-controls">
+              <button class="wt-play" type="button" aria-label="Pause the demo">
+                <svg class="i-pause" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1.5" width="3.4" height="11" rx="1"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1"/></svg>
+                <svg class="i-play" viewBox="0 0 14 14" fill="currentColor" style="display:none"><path d="M3 1.6v10.8L12.4 7z"/></svg>
+              </button>
+              <div class="wt-track">
+                <div class="wt-line"><i></i></div>
+                <ol class="wt-steps"></ol>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- THE REALITY — the pivot: agents are already in the work, but the
-           wiki wasn't built for them. Hands off to "built for agents". -->
-      <section class="band agent center">
-        <span class="seam" aria-hidden="true"></span>
-        <div class="band-inner">
-          <h2 data-reveal style="--d: 1">
-            You already do all your work with <span class="hl">agents</span>
-          </h2>
-          <p class="lede" data-reveal style="--d: 2">
-            But your wiki wasn't built for them. A bolted-on MCP doesn't give
-            your agents the tools, or you the confidence.
-          </p>
-        </div>
-      </section>
+          <div class="wt-stills" aria-hidden="true"></div>
 
-      <!-- THE VALUE PROP · built for humans and agents (the whole pitch) -->
-      <section class="band agent center">
-        <span class="seam" aria-hidden="true"></span>
-        <div class="band-inner">
-          <h2 data-reveal style="--d: 1; max-width: none; text-wrap: balance">
-            Aveline is the wiki designed for<br /><span class="hl">humans and agents</span>
-          </h2>
-          <p class="lede" data-reveal style="--d: 2">
-            Nothing happens off the record, so you can hand your agents the
-            keys with confidence and get to building.
-          </p>
-          <div class="spine">
-            <div class="spine-item" data-reveal style="--d: 1">
-              <span class="spine-node" aria-hidden="true"></span>
-              <h3>Your agents write the docs</h3>
-              <p>
-                They already have the context, from your conversations and
-                your codebase. Documentation gets written and kept current as
-                part of the work, not after it.
-              </p>
-            </div>
-            <div class="spine-item" data-reveal style="--d: 2">
-              <span class="spine-node" aria-hidden="true"></span>
-              <h3>Every change is on the record</h3>
-              <p>
-                Full version history, with a reason on every edit. Roll back
-                to any version to see exactly what changed, and why.
-              </p>
-            </div>
-            <div class="spine-item" data-reveal style="--d: 3">
-              <span class="spine-node" aria-hidden="true"></span>
-              <h3>Comments stay in sync</h3>
-              <p>
-                When an agent changes a doc, it resolves or moves the comments
-                on it. Discussions never drift from the content.
-              </p>
-            </div>
-            <div class="spine-item" data-reveal style="--d: 4">
-              <span class="spine-node" aria-hidden="true"></span>
-              <h3>Your agents read them back to you</h3>
-              <p>
-                Ask a question in your chat and get the answer straight from
-                your wiki. Open it in the browser anytime you want the full
-                page.
-              </p>
-            </div>
+          <div class="mock-cta" data-reveal style="--d: 2">
+            <a class="cta-btn try" href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">Get it on GitHub</a>
+            <a class="quiet" href="https://github.com/aveline-ai/aveline#self-hosting-docker-compose" target="_blank" rel="noopener">read how to self-host</a>
           </div>
         </div>
       </section>
 
-      <!-- OPEN SOURCE + FINAL CTA — void, centered -->
-      <section class="band agent center" id="get-started">
-        <span class="seam" aria-hidden="true"></span>
-        <div class="band-inner">
-          <h2 data-reveal style="--d: 1">
-            Yours, down to the <span class="hl">source</span>
-          </h2>
-          <p class="lede" data-reveal style="--d: 2">
-            Read the code and run it on your own box. Your team's knowledge
-            is too important to rent.
-          </p>
-          <p class="lede self-host" data-reveal style="--d: 3">
-            Aveline is self-hosted:
-            <a href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">get it on GitHub</a>.
-          </p>
+      <template id="wt-tpl">
+        <div class="wt-win">
+          <div class="wt-bar">
+            <div class="wt-ws"><span class="wt-logo"></span>Tilecraft <i class="wt-chev"></i></div>
+            <nav class="wt-tabs">
+              <span data-tab="chat" class="on">Chat</span>
+              <span data-tab="releases">Releases <em class="wt-ver">v12</em></span>
+              <span data-tab="docs">Docs</span>
+              <span data-tab="queries">Queries</span>
+              <span data-tab="team">Team</span>
+            </nav>
+            <div class="wt-right"><span class="wt-bellicon"></span><span class="wt-me"><span class="av ann">A</span>ann</span></div>
+          </div>
+
+          <!-- CHAT -->
+          <section class="wt-sec on" data-sec="chat">
+            <div class="wt-rail">
+              <div class="wt-railhead"><span>3 threads</span><span class="wt-new">+ New thread</span></div>
+              <div class="wt-item sel"><b>Bigger tiles</b><small><span class="wt-needs hide" id="needs">Needs you</span>ann, the deployer</small><span class="t">now</span></div>
+              <div class="wt-item"><b>Level editor</b><small>The deployer: Live in v12.</small><span class="t">Yesterday</span></div>
+              <div class="wt-item"><b>Sound settings</b><small>bo: Muted by default?</small><span class="t">Mon</span></div>
+            </div>
+            <div class="wt-main">
+              <div class="wt-threadhead">
+                <div><b>Bigger tiles</b><small><span class="wt-dot"></span>Working · tiles on phones</small></div>
+                <div class="wt-here"><span class="av ann">A</span><span class="av bo hide" id="bo-here">B</span></div>
+              </div>
+              <div class="wt-scroll"><div class="wt-msgs">
+                <div class="wt-empty" id="empty">New thread</div>
+                <div class="wt-msg mine hide" id="m1"><div class="wt-bubble">Can the level tiles be bigger on phones? They're hard to tap.</div></div>
+
+                <div class="wt-msg hide" id="m2"><span class="av agent">D</span><div>
+                  <div class="who">The deployer <span class="chip agent">AGENT</span></div>
+                  <div class="wt-bubble">Two questions before I build it.</div>
+                  <div class="wt-form" id="form" style="margin-top:8px">
+                    <h6>2 QUESTIONS</h6>
+                    <div class="q">How big should a tile be?</div>
+                    <div class="wt-opt" id="o48"><i></i>48px <small>Recommended</small></div>
+                    <div class="wt-opt"><i></i>56px</div>
+                    <div class="q">Anything to keep?</div>
+                    <div class="wt-opt"><i></i>Nothing else</div>
+                    <div class="wt-opt" id="oOther"><i></i><span class="ph" id="otherPh">Other: say it in your own words</span><span class="typed" id="otherTxt"></span></div>
+                    <div class="wt-formfoot" id="formFoot"><span class="wt-btn" id="formSend">Send</span></div>
+                    <div class="wt-answered gone" id="formDone">Sent to the agent · ann <span class="chip person">PERSON</span></div>
+                  </div>
+                </div></div>
+
+                <div class="wt-msg hide" id="m3"><span class="av agent">D</span><div>
+                  <div class="who">The deployer <span class="chip agent">AGENT</span></div>
+                  <div class="wt-bubble">Mocks: two looks, three pages.</div>
+                  <div class="wt-grid" id="grid">
+                    <span></span><span class="h">A</span><span class="h">B</span>
+                    <span class="r">Levels</span><span class="ph-mock" id="gA1"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="ph-mock b" id="gB1"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>
+                    <span class="r">Level 3</span><span class="ph-mock"><b></b><b></b><b></b><b></b><b></b></span><span class="ph-mock b"><b></b><b></b><b></b><b></b></span>
+                  </div>
+                  <span class="wt-react hide" id="react"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 10.6 1.7 6.4a2.6 2.6 0 0 1 3.7-3.7L6 3.3l.6-.6a2.6 2.6 0 0 1 3.7 3.7z"/></svg>1 · bo</span>
+                </div></div>
+
+                <div class="wt-typing hide" id="typing">bo is typing…</div>
+                <div class="wt-msg hide" id="m4"><span class="av bo">B</span><div>
+                  <div class="who">bo <span class="chip person">PERSON</span></div>
+                  <div class="wt-bubble">B reads better. Ship B?</div>
+                </div></div>
+
+                <div class="wt-msg hide" id="m5"><span class="av agent">D</span><div>
+                  <div class="who">The deployer <span class="chip agent">AGENT</span></div>
+                  <div class="wt-bubble">B is built. The checks are green.</div>
+                </div></div>
+                <div class="wt-card hide" id="card">
+                  <h6>SHIP</h6>
+                  <h5>Ship 4c9e2a1</h5>
+                  <code>deploy-4c9e2a1</code>
+                  <p>Bigger tiles on phones.</p>
+                  <div class="wt-cardbtns" id="cardBtns"><span class="ship" id="shipIt">Ship it</span><span class="no">Not yet</span></div>
+                  <span class="wt-state gone" id="cardState">Shipping · approved by ann <span class="chip person">PERSON</span></span>
+                  <span class="wt-state gone" id="cardLive">Live in v13</span>
+                </div>
+              </div></div>
+              <div class="wt-viewer" id="viewer">
+                <div class="wt-vhead"><span class="wt-arrow" id="vPrev">‹</span><span><b id="vLook">B</b> · Levels · <span id="vPos">look 2 of 2 · page 1 of 3</span></span><span class="wt-arrow" id="vNext">›</span></div>
+                <div class="wt-phone">
+                  <div class="pages" id="pageA" style="opacity:0"><div class="ttl"></div><div class="tiles a"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i></div></div>
+                  <div class="pages" id="pageB"><div class="ttl"></div><div class="tiles b"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div></div>
+                </div>
+              </div>
+              <div class="wt-composer"><span class="txt" id="draft"></span><span class="wt-caret"></span><span class="wt-send" id="send"></span></div>
+            </div>
+          </section>
+
+          <!-- RELEASES -->
+          <section class="wt-sec" data-sec="releases">
+            <div class="wt-rail">
+              <div class="wt-railhead"><span>Live: <span id="liveVer">v12</span></span></div>
+              <div class="wt-item sel wt-newrow hide" id="r13"><b>v13 <span class="chip live">LIVE</span></b><small>Bigger tiles on phones.</small><span class="t">just now</span></div>
+              <div class="wt-item" id="r12"><b>v12</b><small>A level editor.</small><span class="t">yesterday</span></div>
+              <div class="wt-item"><b>v11</b><small>Sound settings.</small><span class="t">Mon</span></div>
+            </div>
+            <div class="wt-pane" id="relPane">
+              <h3>Release v13</h3><div class="sub">Live · shipped just now</div>
+              <div class="wt-rel">
+                <span class="chip live">LIVE</span>
+                <p>Bigger tiles on phones.</p>
+                <div class="wt-meta">Asked in <a>Bigger tiles</a></div>
+                <div class="wt-meta">Approved by ann <span class="chip person">PERSON</span></div>
+                <div class="wt-meta">Recorded by the deployer <span class="chip agent">AGENT</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DOCS -->
+          <section class="wt-sec" data-sec="docs">
+            <div class="wt-rail">
+              <div class="wt-railhead"><span>Docs</span><span class="wt-new">+ New doc</span></div>
+              <div class="wt-item"><b>Orientation: how we work here</b><small>Agents read this first</small></div>
+              <div class="wt-item sel" id="dTile"><b>Tile sizes</b><small>the deployer, just now</small></div>
+              <div class="wt-item" id="dAfter"><b>After v13</b><small>the deployer, just now</small></div>
+            </div>
+            <div class="wt-pane">
+              <div class="wt-doc" id="docTile">
+                <h1>Tile sizes</h1>
+                <div class="wt-meta">v3 · the deployer <span class="chip agent">AGENT</span> for ann · just now · <a id="histLink">History (3)</a></div>
+                <div class="why" id="why">Why: tiles are 48px on phones since v13</div>
+                <h2>Phones</h2>
+                <p><mark id="changed">A tile is 48px: five a row at 390 wide.</mark> Level numbers stay readable.</p>
+                <h2>Tablets</h2>
+                <p>A tile is 56px.</p>
+              </div>
+              <div class="wt-doc gone" id="docHist">
+                <h1>History</h1><div class="wt-meta">Tile sizes · 3 versions</div>
+                <div class="wt-hist">
+                  <div class="wt-hrow"><b>v3<span class="now">now</span></b><div>Tiles are 48px on phones since v13<div>the deployer <span class="chip agent">AGENT</span> for ann · just now</div></div></div>
+                  <div class="wt-hrow"><b>v2</b><div>Add the tablet size<div>bo <span class="chip person">PERSON</span> member · 2 days ago</div></div></div>
+                  <div class="wt-hrow"><b>v1</b><div>Write down the tile size<div>ann <span class="chip person">PERSON</span> owner · last week</div></div></div>
+                </div>
+              </div>
+              <div class="wt-doc gone" id="docAfter">
+                <h1>After v13</h1>
+                <div class="wt-meta">v1 · the deployer <span class="chip agent">AGENT</span> for ann · just now</div>
+                <div class="wt-dash">
+                  <div class="wt-panel" id="p1">
+                    <div class="hd"><b>missed-taps-by-day</b><span>game-db · read-only</span></div>
+                    <div class="big">Missed taps <em>-79%</em></div>
+                    <svg viewBox="0 0 380 170">
+                      <defs><linearGradient id="wtf1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity="0.25"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+                      <g class="grid"><line x1="34" y1="18" x2="372" y2="18"/><line x1="34" y1="62" x2="372" y2="62"/><line x1="34" y1="106" x2="372" y2="106"/><line x1="34" y1="150" x2="372" y2="150"/></g>
+                      <g class="ax"><text x="2" y="22">450</text><text x="2" y="110">150</text><text x="34" y="166">Dec 1</text><text x="330" y="166">Dec 14</text></g>
+                      <path class="area" fill="url(#wtf1)" d="M34.0 29.7 L59.8 34.1 L85.7 26.8 L111.5 31.2 L137.4 33.3 L163.2 29.1 L189.1 32.4 L214.9 97.2 L240.8 114.2 L266.6 121.3 L292.5 123.6 L318.3 124.8 L344.2 124.2 L370.0 125.9 L370.0 150 L34.0 150 Z"/>
+                      <path class="ln" d="M34.0 29.7 L59.8 34.1 L85.7 26.8 L111.5 31.2 L137.4 33.3 L163.2 29.1 L189.1 32.4 L214.9 97.2 L240.8 114.2 L266.6 121.3 L292.5 123.6 L318.3 124.8 L344.2 124.2 L370.0 125.9"/>
+                      <g class="mk"><line x1="202" y1="10" x2="202" y2="150"/><text x="206" y="16">v13</text></g>
+                    </svg>
+                  </div>
+                  <div class="wt-panel" id="p2">
+                    <div class="hd"><b>levels-completed-by-day</b><span>game-db · read-only</span></div>
+                    <div class="big">Levels completed <em>+27%</em></div>
+                    <svg viewBox="0 0 380 170">
+                      <defs><linearGradient id="wtf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb98c" stop-opacity="0.25"/><stop offset="1" stop-color="#5bb98c" stop-opacity="0"/></linearGradient></defs>
+                      <g class="grid"><line x1="34" y1="18" x2="372" y2="18"/><line x1="34" y1="62" x2="372" y2="62"/><line x1="34" y1="106" x2="372" y2="106"/><line x1="34" y1="150" x2="372" y2="150"/></g>
+                      <g class="ax"><text x="2" y="22">1.7k</text><text x="2" y="154">1.0k</text><text x="34" y="166">Dec 1</text><text x="330" y="166">Dec 14</text></g>
+                      <path class="area" fill="url(#wtf2)" d="M34.0 116.1 L59.8 110.4 L85.7 113.2 L111.5 106.6 L137.4 111.3 L163.2 108.5 L189.1 104.7 L214.9 76.5 L240.8 63.3 L266.6 53.8 L292.5 50.1 L318.3 45.3 L344.2 42.5 L370.0 38.7 L370.0 150 L34.0 150 Z"/>
+                      <path class="ln good" d="M34.0 116.1 L59.8 110.4 L85.7 113.2 L111.5 106.6 L137.4 111.3 L163.2 108.5 L189.1 104.7 L214.9 76.5 L240.8 63.3 L266.6 53.8 L292.5 50.1 L318.3 45.3 L344.2 42.5 L370.0 38.7"/>
+                      <g class="mk"><line x1="202" y1="10" x2="202" y2="150"/><text x="206" y="16">v13</text></g>
+                    </svg>
+                  </div>
+                  <div class="wt-panel" id="p3">
+                    <div class="hd"><b>missed-taps-by-device</b><span>a week each side of v13</span></div>
+                    <svg viewBox="0 0 380 150">
+                      <g class="grid"><line x1="20" y1="130" x2="372" y2="130"/></g>
+                      <rect class="bar before" x="40" y="37" width="40" height="93" rx="3"/><rect class="bar after" x="86" y="109" width="40" height="21" rx="3"/>
+                      <rect class="bar before" x="160" y="73" width="40" height="57" rx="3"/><rect class="bar after" x="206" y="112" width="40" height="18" rx="3"/>
+                      <rect class="bar before" x="280" y="117" width="40" height="13" rx="3"/><rect class="bar after" x="326" y="118" width="40" height="12" rx="3"/>
+                      <g class="ax"><text x="44" y="146">Small phones</text><text x="164" y="146">Large phones</text><text x="294" y="146">Tablets</text></g>
+                    </svg>
+                    <div class="leg"><span><i style="background:#3a3d45"></i>before v13</span><span><i style="background:#3b82f6"></i>after v13</span></div>
+                  </div>
+                  <div class="wt-panel" id="p4">
+                    <div class="hd"><b>completion-by-level</b><span>game-db · read-only</span></div>
+                    <table>
+                      <tr><th>Level</th><th>before v13</th><th>after v13</th></tr>
+                      <tr class="row"><td>1</td><td>94%</td><td class="up">97%</td></tr>
+                      <tr class="row"><td>3</td><td>61%</td><td class="up">78%</td></tr>
+                      <tr class="row"><td>7</td><td>48%</td><td class="up">66%</td></tr>
+                      <tr class="row"><td>12</td><td>37%</td><td class="up">52%</td></tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="wt-cursor"><svg viewBox="0 0 22 22"><path d="M3 2l15 8.5-6.6 1.4L8 18.5z" fill="#fff" stroke="#0f1010" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
         </div>
-      </section>
+      </template>
+
+      <script>
+      /* The walkthrough: a scripted replica of the app (not the app).
+         One timeline of steps; each step can run animated or instantly, so
+         jumping to a beat is "reset, then run every earlier step instantly".
+         Focus is shown by dimming everything but the lit element; the camera
+         moves only three times (push into the chat, pull back, a small push
+         onto the results), each slow and small. */
+      (function () {
+        var stage = document.querySelector(".wt-live");
+        var frame = stage.querySelector(".wt-frame");
+        var cam = frame.querySelector(".wt-cam");
+        var tpl = document.getElementById("wt-tpl");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var phone = window.matchMedia("(max-width: 760px)");
+
+        // camera framings, in the window's own 1200 x 720 units
+        var FULL = null;
+        var CHAT = { zoom: 1.2, cx: 760, cy: 430 };
+        var DATA = { zoom: 1.1, cx: 760, cy: 420 };
+
+        function script(w, view) {
+          var q = function (s) { return w.querySelector(s); };
+          var steps = [], beats = [], t = 0;
+          function at(dt, fn) {
+            t += dt; steps.push({ t: t, fn: fn });
+            if (fn._still && beats.length) { beats[beats.length - 1].still = t + 1; beats[beats.length - 1].stillSel = fn._still; }
+            if (fn._settle && beats.length && beats[beats.length - 1].still) beats[beats.length - 1].still = t + 900;
+          }
+          function beat() { beats.push({ t: t }); }
+          function show(sel) { return function () { var e = q(sel); e.classList.remove("hide"); e.classList.remove("gone"); }; }
+          function cls(sel, c, on) { return function () { q(sel).classList.toggle(c, on !== false); }; }
+          function type(sel, text, ms) {
+            for (var i = 1; i <= text.length; i++) (function (n) { at(ms, function () { q(sel).textContent = text.slice(0, n); }); })(i);
+          }
+          function cursor(sel, dx, dy) { return function (instant) { view.cursorTo(w, q(sel), dx || 0, dy || 0, instant); }; }
+          function click() { return function (instant) { if (!instant) view.click(w); }; }
+          function camera(f) { return function (instant) { view.camera(w, f, instant); }; }
+          function scrollTo(sel) { var f = function (instant) { view.scrollTo(w, q(sel), instant); }; f._settle = true; return f; }
+          function lit(sel) {
+            var f = function () {
+              w.querySelectorAll(".lit").forEach(function (e) { e.classList.remove("lit"); });
+              if (sel) { q(sel).classList.add("lit"); w.classList.add("spot"); } else w.classList.remove("spot");
+            };
+            f._still = sel || null; return f;
+          }
+          function sec(name) {
+            return function () {
+              w.querySelectorAll(".wt-tabs span").forEach(function (s) { s.classList.toggle("on", s.dataset.tab === name); });
+              w.querySelectorAll(".wt-sec").forEach(function (s) { s.classList.toggle("on", s.dataset.sec === name); });
+            };
+          }
+
+          // 0. the whole app, at rest
+          beat();
+          at(200, camera(FULL));
+          at(2800, cursor(".wt-composer", -260, 0));
+          // 1. the idea, typed (one slow push into the chat)
+          at(700, camera(CHAT));
+          at(1900, click());
+          at(100, lit(".wt-composer"));
+          type("#draft", "The level tiles are hard to tap on phones. Can they be bigger?", 58);
+          at(100, cls("#send", "ready"));
+          at(500, cursor("#send"));
+          at(800, click());
+          at(150, function () { q("#draft").textContent = ""; q("#send").classList.remove("ready"); q("#empty").classList.add("gone"); });
+          at(0, show("#m1"));
+          at(0, lit("#m1"));
+
+          // 2. the agent asks two questions
+          at(1500, function () {});
+          beat();
+          at(0, show("#m2"));
+          at(0, lit("#m2"));
+          at(200, scrollTo("#m2"));
+          at(1300, cursor("#o48"));
+          at(900, click());
+          at(100, cls("#o48", "pick"));
+          at(700, cursor("#oOther"));
+          at(900, click());
+          at(100, function () { q("#oOther").classList.add("pick"); q("#otherPh").classList.add("gone"); });
+          type("#otherTxt", "keep level numbers readable", 62);
+          at(500, cursor("#formSend"));
+          at(900, click());
+          at(150, function () { q("#formFoot").classList.add("gone"); q("#formDone").classList.remove("gone"); });
+          at(0, lit("#m2"));
+
+          // 3. mocks as a grid; flip between two looks
+          at(1600, function () {});
+          beat();
+          at(0, show("#m3"));
+          at(0, lit("#m3"));
+          at(200, scrollTo("#m3"));
+          at(1500, cursor("#gB1"));
+          at(900, click());
+          at(100, cls("#gB1", "sel"));
+          at(150, cls("#viewer", "on"));
+          at(1500, cursor("#vPrev"));
+          at(900, click());
+          at(100, function () { q("#pageB").style.opacity = 0; q("#pageA").style.opacity = 1; q("#vLook").textContent = "A"; q("#vPos").textContent = "look 1 of 2 · page 1 of 3"; });
+          at(1700, cursor("#vNext"));
+          at(900, click());
+          at(100, function () { q("#pageA").style.opacity = 0; q("#pageB").style.opacity = 1; q("#vLook").textContent = "B"; q("#vPos").textContent = "look 2 of 2 · page 1 of 3"; });
+          at(1500, cls("#viewer", "on", false));
+          at(0, lit("#m3"));
+
+          // 4. a teammate weighs in
+          at(1000, function () {});
+          beat();
+          at(0, show("#bo-here"));
+          at(900, show("#typing"));
+          at(0, lit("#typing"));
+          at(0, scrollTo("#typing"));
+          at(1600, function () { q("#typing").classList.add("gone"); });
+          at(0, show("#m4"));
+          at(0, lit("#m4"));
+          at(150, scrollTo("#m4"));
+          at(1200, show("#react"));
+          at(1600, function () {});
+
+          // 5. built; the ship card; the tap; live
+          beat();
+          at(0, show("#m5"));
+          at(0, lit("#m5"));
+          at(1500, show("#card"));
+          at(0, show("#needs"));
+          at(0, lit("#card"));
+          at(200, scrollTo("#card"));
+          at(1500, cursor("#shipIt"));
+          at(1100, click());
+          at(120, function () { q("#cardBtns").classList.add("gone"); q("#cardState").classList.remove("gone"); q("#needs").classList.add("hide"); });
+          at(2200, function () { q("#cardState").classList.add("gone"); q("#cardLive").classList.remove("gone"); q(".wt-ver").textContent = "v13"; });
+          at(0, lit("#card"));
+          at(2600, lit(null));
+          // pull back to the whole window (the second camera move), then rest
+          at(600, camera(FULL));
+          at(2400, function () {});
+
+          // 6. the release
+          beat();
+          at(0, cursor('[data-tab="releases"]'));
+          at(1000, click());
+          at(150, sec("releases"));
+          at(500, function () { q("#r12").classList.remove("sel"); });
+          at(100, show("#r13"));
+          at(0, function () { q("#liveVer").textContent = "v13"; });
+          at(900, lit("#relPane .wt-rel"));
+          at(3600, lit(null));
+
+          // 7. the doc the agent updated, and its history
+          beat();
+          at(400, cursor('[data-tab="docs"]'));
+          at(1000, click());
+          at(150, sec("docs"));
+          at(900, lit("#docTile"));
+          at(2600, cursor("#histLink"));
+          at(1000, click());
+          at(120, function () { q("#docTile").classList.add("gone"); q("#docHist").classList.remove("gone"); });
+          at(0, lit("#docHist"));
+          at(3600, lit(null));
+
+          // 8. what happened after: the results (the third, small camera move)
+          beat();
+          at(300, cursor("#dAfter"));
+          at(1000, click());
+          at(120, function () { q("#dTile").classList.remove("sel"); q("#dAfter").classList.add("sel"); q("#docHist").classList.add("gone"); q("#docAfter").classList.remove("gone"); });
+          at(700, cursor(".wt-bar", 560, 20));
+          at(600, cls("#p1", "drawn"));
+          at(1800, camera(DATA));
+          at(800, cls("#p2", "drawn"));
+          at(2600, cls("#p3", "drawn"));
+          at(2400, cls("#p4", "drawn"));
+          at(0, lit("#docAfter"));
+          at(6500, function () {});
+          return { steps: steps, beats: beats, total: t };
+        }
+
+        function lrect(w, el) {
+          var wr = w.getBoundingClientRect(), r = el.getBoundingClientRect(), s = wr.width / 1200;
+          return { x: (r.left - wr.left) / s, y: (r.top - wr.top) / s, w: r.width / s, h: r.height / s };
+        }
+        var framing = FULL;
+        var view = {
+          cursorTo: function (w, el, dx, dy) {
+            var r = lrect(w, el), c = w.querySelector(".wt-cursor");
+            c.style.transform = "translate(" + (r.x + r.w / 2 + dx - 4) + "px," + (r.y + r.h / 2 + dy - 3) + "px)";
+          },
+          click: function (w) {
+            var c = w.querySelector(".wt-cursor");
+            c.classList.remove("click"); void c.offsetWidth; c.classList.add("click");
+          },
+          scrollTo: function (w, el) {
+            var box = w.querySelector(".wt-scroll"), msgs = w.querySelector(".wt-msgs");
+            var cur = msgs._y || 0, r = lrect(w, el), b = lrect(w, box);
+            var bottom = r.y + r.h - (b.y + b.h) + 14;
+            if (bottom > 0) { msgs._y = cur - bottom; msgs.style.transform = "translateY(" + msgs._y + "px)"; }
+          },
+          camera: function (w, f) { if (w !== liveWin) return; framing = f; applyCamera(); }
+        };
+
+        function applyCamera() {
+          if (!liveWin) return;
+          var fw = frame.clientWidth, fh = frame.clientHeight, s0 = fw / 1200;
+          var s = s0 * (framing ? framing.zoom : 1), tx = 0, ty = 0;
+          if (framing) {
+            tx = fw / 2 - framing.cx * s; ty = fh / 2 - framing.cy * s;
+            tx = Math.min(0, Math.max(fw - 1200 * s, tx));
+            ty = Math.min(0, Math.max(fh - 720 * s, ty));
+          }
+          liveWin.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+        }
+
+        // ---- the live player -------------------------------------------
+        var liveWin = null, run = null, done = 0, elapsed = 0, visible = true, userPaused = reduced, last = 0, looping = false;
+        var dots = stage.querySelector(".wt-steps"), bar = stage.querySelector(".wt-line i"), btn = stage.querySelector(".wt-play");
+
+        function freshWindow() {
+          cam.innerHTML = "";
+          cam.appendChild(tpl.content.cloneNode(true));
+          liveWin = cam.querySelector(".wt-win");
+          liveWin.classList.add("wt-live-win");
+          framing = FULL;
+          run = script(liveWin, view);
+          done = 0;
+        }
+        function jump(to) {
+          freshWindow();
+          liveWin.classList.add("wt-instant");
+          while (done < run.steps.length && run.steps[done].t <= to) { run.steps[done].fn(true); done++; }
+          elapsed = to;
+          applyCamera();
+          void liveWin.offsetWidth;
+          requestAnimationFrame(function () { if (liveWin) liveWin.classList.remove("wt-instant"); });
+          paint();
+        }
+        function paint() {
+          bar.style.transform = "scaleX(" + Math.min(1, elapsed / run.total) + ")";
+          var now = 0;
+          run.beats.forEach(function (b, i) { if (elapsed >= b.t) now = i; });
+          dots.querySelectorAll("button").forEach(function (d, i) {
+            d.classList.toggle("done", i < now);
+            d.classList.toggle("now", i === now);
+            if (i === now) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
+          });
+        }
+        function loop() {
+          // fade out, reset, fade in: never a camera jump
+          looping = true;
+          frame.classList.add("fading");
+          setTimeout(function () { jump(0); frame.classList.remove("fading"); looping = false; }, 750);
+        }
+        function tick(ts) {
+          var dt = last ? Math.min(100, ts - last) : 0;
+          last = ts;
+          if (visible && !userPaused && !looping) {
+            elapsed += dt;
+            while (done < run.steps.length && run.steps[done].t <= elapsed) { run.steps[done].fn(false); done++; }
+            if (elapsed >= run.total) loop();
+            paint();
+          }
+          requestAnimationFrame(tick);
+        }
+        function setPaused(p) {
+          userPaused = p;
+          btn.setAttribute("aria-label", p ? "Play the demo" : "Pause the demo");
+          btn.querySelector(".i-pause").style.display = p ? "none" : "";
+          btn.querySelector(".i-play").style.display = p ? "" : "none";
+        }
+
+        freshWindow();
+        applyCamera();
+        var names = document.querySelectorAll("#wt-beats li");
+        run.beats.forEach(function (b, i) {
+          var li = document.createElement("li"), d = document.createElement("button");
+          d.type = "button";
+          d.setAttribute("aria-label", "Step " + (i + 1) + ": " + (names[i] ? names[i].textContent : ""));
+          d.addEventListener("click", function () { jump(userPaused ? (b.still || b.t) : b.t); });
+          li.appendChild(d); dots.appendChild(li);
+        });
+        btn.addEventListener("click", function () { setPaused(!userPaused); });
+        if (reduced) { setPaused(true); jump(run.beats[0].still || 0); }
+        else paint();
+
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; }); }, { threshold: 0.25 }).observe(frame);
+        }
+        document.addEventListener("visibilitychange", function () { visible = !document.hidden; last = 0; });
+        window.addEventListener("resize", applyCamera);
+        requestAnimationFrame(tick);
+
+        // ---- phone: one still per beat, cropped to what is lit -----------
+        var stills = document.querySelector(".wt-stills"), built = false;
+        var labels = ["Ask", "Questions", "Mocks", "Teammate", "Ship", "Release", "Docs", "Results"];
+        function buildStills() {
+          if (built || !phone.matches) return;
+          built = true;
+          var probe = script(document.createElement("div"), view);
+          probe.beats.forEach(function (b, i) {
+            var fig = document.createElement("figure"), crop = document.createElement("div");
+            fig.className = "wt-still"; crop.className = "crop";
+            crop.appendChild(tpl.content.cloneNode(true));
+            var fc = document.createElement("figcaption");
+            fc.innerHTML = "<span>" + (i + 1) + "</span>" + labels[i];
+            fig.appendChild(crop); fig.appendChild(fc); stills.appendChild(fig);
+            var w = crop.querySelector(".wt-win");
+            w.classList.add("wt-instant");
+            var r2 = script(w, view), end = b.still || b.t;
+            r2.steps.forEach(function (s) { if (s.t <= end) s.fn(true); });
+            w.classList.remove("spot");
+            var el = w.querySelector(b.stillSel) || w;
+            var cw = crop.clientWidth, r = lrect(w, el);
+            var pad = 24, rw = Math.min(1200, Math.max(520, r.w + pad * 2)), rh = Math.min(720, Math.max(r.h + pad * 2, rw * 0.42));
+            var s = cw / rw;
+            crop.style.height = Math.round(rh * s) + "px";
+            var x = Math.max(0, Math.min(1200 - rw, r.x - (rw - r.w) / 2)), y = Math.max(0, Math.min(720 - rh, r.y - (rh - r.h) / 2));
+            w.style.transform = "translate(" + (-x * s) + "px," + (-y * s) + "px) scale(" + s + ")";
+          });
+        }
+        buildStills();
+        if (phone.addEventListener) phone.addEventListener("change", buildStills);
+      })();
+      </script>
 
       <footer class="foot">
         <div class="foot-links">
-          <a href="https://github.com/aveline-ai" target="_blank" rel="noopener"
-            >github</a
-          >
+          <a href="https://github.com/aveline-ai/aveline" target="_blank" rel="noopener">github</a>
         </div>
-        <div>Aveline · the agent-friendly wiki · open source</div>
+        <div>Aveline · for you and your agents · open source</div>
       </footer>
     </main>
 
