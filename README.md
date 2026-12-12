@@ -6,11 +6,16 @@ Single `index.html` with inline CSS + a small JS form handler. No build step.
 
 ## Deploy
 
-Cloudflare Pages via wrangler:
+Cloudflare Pages via wrangler, to the Pages project `aveline-landing` (it serves
+aveline.ai). Log in to Cloudflare once first:
 
 ```sh
-./deploy.sh
+npx wrangler login
+./deploy.sh      # npx wrangler pages deploy . --project-name aveline-landing --branch main
 ```
+
+Everything in this folder is published, including the old design drafts under
+`versions/`.
 
 ## TODO
 
